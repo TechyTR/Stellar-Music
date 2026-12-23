@@ -25,6 +25,7 @@ class MusicLibraryService final : public QObject
     Q_PROPERTY(qint64 position READ position NOTIFY positionChanged)
     Q_PROPERTY(qint64 duration READ duration NOTIFY durationChanged)
     Q_PROPERTY(bool loopEnabled READ loopEnabled NOTIFY loopEnabledChanged)
+    Q_PROPERTY(bool shuffleEnabled READ shuffleEnabled NOTIFY shuffleEnabledChanged)
     Q_PROPERTY(bool busy READ busy NOTIFY busyChanged)
     Q_PROPERTY(int downloadedCount READ downloadedCount NOTIFY downloadProgressChanged)
     Q_PROPERTY(int downloadTarget READ downloadTarget NOTIFY downloadProgressChanged)
@@ -46,6 +47,7 @@ public:
     qint64 position() const;
     qint64 duration() const;
     bool loopEnabled() const;
+    bool shuffleEnabled() const;
     bool busy() const;
     int downloadedCount() const;
     int downloadTarget() const;
@@ -60,6 +62,7 @@ public:
     Q_INVOKABLE void nextTrack();
     Q_INVOKABLE void previousTrack();
     Q_INVOKABLE void toggleLoop();
+    Q_INVOKABLE void toggleShuffle();
     Q_INVOKABLE void refreshOfflineLibrary();
 
 signals:
@@ -73,6 +76,7 @@ signals:
     void positionChanged();
     void durationChanged();
     void loopEnabledChanged();
+    void shuffleEnabledChanged();
     void busyChanged();
     void downloadProgressChanged();
 
@@ -112,6 +116,7 @@ private:
     QVariantList m_playbackQueue;
     int m_currentTrackIndex = -1;
     bool m_loopEnabled = false;
+    bool m_shuffleEnabled = false;
 
     bool m_busy = false;
     bool m_preparingPack = false;
