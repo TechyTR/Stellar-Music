@@ -18,6 +18,7 @@
 #include <QUrl>
 #include <QUrlQuery>
 #include <QVariantMap>
+#include <utility>
 
 namespace {
 constexpr auto kJamendoTracksUrl = "https://api.jamendo.com/v3.0/tracks/";
@@ -46,8 +47,10 @@ QString creativeCommonsLabel(const QString &url)
     const QStringList parts = QUrl(url).path().split(QLatin1Char('/'), Qt::SkipEmptyParts);
     if (parts.size() >= 3 && parts.at(0) == QStringLiteral("licenses"))
         return QStringLiteral("CC %1 %2").arg(parts.at(1).toUpper(), parts.at(2));
+    if (isCreativeCommonsUrl(url))
+        return QStringLiteral("Creative Commons");
     return url.isEmpty() ? QStringLiteral("Lisans bilgisi yok")
-                         : QStringLiteral("Creative Commons");
+                         : QStringLiteral("Jamendo Pro / özel lisans");
 }
 }
 
@@ -238,7 +241,7 @@ void MusicLibraryService::requestCatalog(const QString &query, const QStringList
                       QStringLiteral("StellarMusic/0.2 (open-source music discovery)"));
     QNetworkReply *reply = m_network.get(request);
 
-    connect(reply, &QNetworkReply::finished, this, [this, reply, query, tags]() {
+    connect(reply, &QNetworkReply::finished, this, [this, reply, tags]() {
         const QByteArray payload = reply->readAll();
         const auto networkError = reply->error();
         const QString networkMessage = reply->errorString();
