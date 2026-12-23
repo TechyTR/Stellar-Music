@@ -104,7 +104,7 @@ Item {
             }
 
             Text {
-                text: "0.2  /  MUSIC CORE"
+                text: "1.0  /  MUSIC CORE"
                 color: "#70867B"
                 font.pixelSize: 9
                 font.letterSpacing: 1.1
@@ -171,6 +171,25 @@ Item {
                     color: "#81998D"
                     font.pixelSize: 10
                     elide: Text.ElideRight
+                }
+            }
+
+            Button {
+                Layout.preferredWidth: 38
+                Layout.preferredHeight: 38
+                text: musicService.shuffleEnabled ? "⤨" : "⇄"
+                onClicked: musicService.toggleShuffle()
+                background: Rectangle {
+                    radius: 19
+                    color: musicService.shuffleEnabled ? "#315B48" : "#172923"
+                    border.color: musicService.shuffleEnabled ? "#719D83" : "#35544740"
+                }
+                contentItem: Text {
+                    text: parent.text
+                    color: musicService.shuffleEnabled ? "#F1FFF5" : "#9AB1A3"
+                    font.pixelSize: 16
+                    horizontalAlignment: Text.AlignHCenter
+                    verticalAlignment: Text.AlignVCenter
                 }
             }
 
