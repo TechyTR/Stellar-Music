@@ -24,13 +24,13 @@ Window {
         asynchronous: true
         active: true
         source: "Player.qml"
-        visible: false
+        visible: root.canEnter
     }
 
     VideoOutput {
         id: bootVideoOutput
         anchors.fill: parent
-        visible: !root.canEnter
+        visible: !root.canEnter && !root.splashFinished
         fillMode: VideoOutput.PreserveAspectCrop
     }
 
@@ -50,9 +50,9 @@ Window {
 
     Rectangle {
         anchors.fill: parent
-        visible: !root.splashFinished
+        visible: !root.canEnter
         color: "#080D0D"
-        opacity: bootVideo.hasVideo ? 0.0 : 1.0
+        opacity: !root.splashFinished && bootVideo.hasVideo ? 0.0 : 1.0
         Text {
             anchors.centerIn: parent
             text: "STELLAR"
@@ -78,10 +78,10 @@ Window {
         anchors.bottom: parent.bottom
         anchors.margins: 34
         spacing: 9
-        visible: !root.splashFinished
+        visible: !root.canEnter
         Text {
             Layout.alignment: Qt.AlignHCenter
-            text: playerLoader.status === Loader.Ready ? "Hazır" : "Stellar hazırlanıyor…"
+            text: playerLoader.status === Loader.Error ? "Arayüz yüklenemedi" : playerLoader.status === Loader.Ready ? "Hazır" : "Stellar hazırlanıyor…"
             color: "#D6E9DC"
             font.pixelSize: 12
         }
@@ -106,15 +106,6 @@ Window {
         running: true
         repeat: false
         onTriggered: root.splashFinished = true
-    }
-
-    Timer {
-        interval: 80
-        running: root.canEnter
-        repeat: false
-        onTriggered: {
-            playerLoader.visible = true;
-        }
     }
 
     Component.onCompleted: {
