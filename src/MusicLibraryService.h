@@ -1,0 +1,93 @@
+#pragma once
+
+#include <QObject>
+#include <QMediaPlayer>
+#include <QAudioOutput>
+#include <QNetworkAccessManager>
+#include <QVariantList>
+#include <QVariantMap>
+#include <QList>
+
+class MusicLibraryService final : public QObject
+{
+    Q_OBJECT
+
+    Q_PROPERTY(QString status READ status NOTIFY statusChanged)
+    Q_PROPERTY(QString clientId READ clientId WRITE setClientId NOTIFY clientIdChanged)
+    Q_PROPERTY(QString libraryPath READ libraryPath CONSTANT)
+    Q_PROPERTY(QVariantList searchResults READ searchResults NOTIFY searchResultsChanged)
+    Q_PROPERTY(QVariantList offlineTracks READ offlineTracks NOTIFY offlineTracksChanged)
+    Q_PROPERTY(QString currentTitle READ currentTitle NOTIFY currentTrackChanged)
+    Q_PROPERTY(QString currentArtist READ currentArtist NOTIFY currentTrackChanged)
+    Q_PROPERTY(bool playing READ playing NOTIFY playingChanged)
+    Q_PROPERTY(bool busy READ busy NOTIFY busyChanged)
+    Q_PROPERTY(int downloadedCount READ downloadedCount NOTIFY downloadProgressChanged)
+    Q_PROPERTY(int downloadTarget READ downloadTarget NOTIFY downloadProgressChanged)
+
+public:
+    explicit MusicLibraryService(QObject *parent = nullptr);
+
+    QString status() const;
+    QString clientId() const;
+    void setClientId(const QString &value);
+    QString libraryPath() const;
+    QVariantList searchResults() const;
+    QVariantList offlineTracks() const;
+    QString currentTitle() const;
+    QString currentArtist() const;
+    bool playing() const;
+    bool busy() const;
+    int downloadedCount() const;
+    int downloadTarget() const;
+
+    Q_INVOKABLE void search(const QString &query, const QStringList &tags);
+    Q_INVOKABLE void prepareOfflinePack(const QStringList &tags, int trackCount);
+    Q_INVOKABLE void downloadTrack(const QVariantMap &track);
+    Q_INVOKABLE void playTrack(const QVariantMap &track);
+    Q_INVOKABLE void togglePlayback();
+    Q_INVOKABLE void refreshOfflineLibrary();
+
+signals:
+    void statusChanged();
+    void clientIdChanged();
+    void searchResultsChanged();
+    void offlineTracksChanged();
+    void currentTrackChanged();
+    void playingChanged();
+    void busyChanged();
+    void downloadProgressChanged();
+
+private:
+    void requestCatalog(const QString &query, const QStringList &tags,
+                        bool preparePack, int limit);
+    void handleCatalogResponse();
+    void startNextDownload();
+    void finishDownloadQueue();
+    bool isDownloaded(const QString &trackId) const;
+    bool saveManifest() const;
+    void loadManifest();
+    void setStatus(const QString &message);
+    void setBusy(bool value);
+
+    QNetworkAccessManager m_network;
+    QMediaPlayer m_player;
+    QAudioOutput m_audioOutput;
+
+    QString m_status;
+    QString m_clientId;
+    QString m_libraryPath;
+    QString m_currentTitle;
+    QString m_currentArtist;
+
+    QVariantList m_searchResults;
+    QVariantList m_offlineTracks;
+    QList<QVariantMap> m_downloadQueue;
+    QVariantMap m_activeTrack;
+
+    bool m_busy = false;
+    bool m_preparingPack = false;
+    int m_downloadTarget = 0;
+    int m_downloadedCount = 0;
+    qint64 m_packBytes = 0;
+    qint64 m_maxPackBytes = 512LL * 1024LL * 1024LL;
+};
