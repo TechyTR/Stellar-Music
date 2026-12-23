@@ -10,10 +10,15 @@
 
 int main(int argc, char *argv[])
 {
+    // ETAP 23 desktops use X11; avoid a stale/invalid Wayland platform override.
+    const QByteArray requestedPlatform = qgetenv("QT_QPA_PLATFORM").trimmed();
+    if (requestedPlatform.isEmpty() || requestedPlatform.contains(' ') || requestedPlatform.contains('\t'))
+        qputenv("QT_QPA_PLATFORM", "xcb");
+
     QGuiApplication app(argc, argv);
 
     QGuiApplication::setApplicationName(QStringLiteral("Stellar Music"));
-    QGuiApplication::setApplicationVersion(QStringLiteral("1.2.0"));
+    QGuiApplication::setApplicationVersion(QStringLiteral("1.2.1"));
     QGuiApplication::setOrganizationName(QStringLiteral("TechyTR"));
     QGuiApplication::setWindowIcon(QIcon(QStringLiteral(":/qt/qml/StellarMusic/Assets/Icon.png")));
 

@@ -28,10 +28,12 @@ jobs:
             qt6-shadertools-dev qt6-multimedia-dev \
             qt6-tools-dev qt6-tools-dev-tools \
             qml6-module-qtquick \
+            qml6-module-qtquick-window \
             qml6-module-qtquick-layouts \
             qml6-module-qtquick-controls qml6-module-qt-labs-settings \
             qml6-module-qtmultimedia \
-            qml6-module-qtqml-workerscript
+            qml6-module-qtqml-workerscript \
+            qml6-module-qtquick-window
 
       - name: Configure
         run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
@@ -43,7 +45,7 @@ jobs:
         run: |
           set -eu
           PKG="pkg-root"
-          VERSION="1.2.0"
+          VERSION="1.2.1"
           ARCH="amd64"
 
           install -D -m 0755 build/stellar-music "$PKG/usr/bin/stellar-music"
@@ -55,7 +57,7 @@ jobs:
           Type=Application
           Name=Stellar Music
           Comment=Desktop music player
-          Exec=stellar-music
+          Exec=env QT_QPA_PLATFORM=xcb stellar-music
           Icon=stellar-music
           Terminal=false
           Categories=AudioVideo;Audio;Player;
@@ -81,7 +83,7 @@ jobs:
       - name: Upload Debian package
         uses: actions/upload-artifact@v4
         with:
-          name: Stellar-Music-1.2.0-deb-amd64
-          path: Stellar-Music-1.2.0-amd64.deb
+          name: Stellar-Music-1.2.1-deb-amd64
+          path: Stellar-Music-1.2.1-amd64.deb
           if-no-files-found: error
           retention-days: 30
