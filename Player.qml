@@ -109,7 +109,7 @@ Item {
             }
 
             Text {
-                text: "1.0  /  MUSIC CORE"
+                text: "1.1  /  MUSIC CORE"
                 color: "#70867B"
                 font.pixelSize: 9
                 font.letterSpacing: 1.1
