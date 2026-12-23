@@ -320,7 +320,7 @@ Item {
                     spacing: 14
 
                     Text {
-                        text: "Görünüm ve hareket"
+                        text: I18n.t(root.language, "appearanceMotion")
                         color: "#EAF4ED"
                         font.pixelSize: 16
                         font.weight: Font.DemiBold
@@ -329,14 +329,14 @@ Item {
                     Button {
                         Layout.fillWidth: true
                         Layout.preferredHeight: 38
-                        text: "✦  Kişiselleştirme stüdyosunu aç"
+                        text: I18n.t(root.language, "openCustomization")
                         onClicked: customizationPopup.open()
                         background: Rectangle { radius: 12; color: "#315B48"; border.color: "#719D83" }
                         contentItem: Text { text: parent.text; color: "#F0FFF5"; font.pixelSize: 11; font.weight: Font.DemiBold; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
                     }
 
                     Text {
-                        text: "Tema"
+                        text: I18n.t(root.language, "theme")
                         color: "#E4EFE8"
                         font.pixelSize: 12
                         font.weight: Font.DemiBold
@@ -404,8 +404,8 @@ Item {
                             ColumnLayout {
                                 Layout.fillWidth: true
                                 spacing: 4
-                                Text { text: "Optimizasyon modu"; color: "#E4EFE8"; font.pixelSize: 11 }
-                                Text { text: "Görsel efekt ve animasyon yükünü azalt"; color: "#819A8D"; font.pixelSize: 9 }
+                                Text { text: I18n.t(root.language, "optimizationMode"); color: "#E4EFE8"; font.pixelSize: 11 }
+                                Text { text: I18n.t(root.language, "reduceVisuals"); color: "#819A8D"; font.pixelSize: 9 }
                             }
                             Switch {
                                 checked: root.optimizationMode
@@ -431,8 +431,8 @@ Item {
                             ColumnLayout {
                                 Layout.fillWidth: true
                                 spacing: 4
-                                Text { text: "Arka planda çalma"; color: "#E4EFE8"; font.pixelSize: 11 }
-                                Text { text: "Pencere küçültülünce müziği sürdür"; color: "#819A8D"; font.pixelSize: 9 }
+                                Text { text: I18n.t(root.language, "backgroundPlayback"); color: "#E4EFE8"; font.pixelSize: 11 }
+                                Text { text: I18n.t(root.language, "minimizeContinue"); color: "#819A8D"; font.pixelSize: 9 }
                             }
                             Switch {
                                 checked: root.backgroundPlayback
@@ -454,8 +454,8 @@ Item {
                             ColumnLayout {
                                 Layout.fillWidth: true
                                 spacing: 5
-                                Text { text: "Ortam ışığı"; color: "#E4EFE8"; font.pixelSize: 11 }
-                                Text { text: "İmleci takip eden parlama"; color: "#819A8D"; font.pixelSize: 9 }
+                                Text { text: I18n.t(root.language, "ambientLight"); color: "#E4EFE8"; font.pixelSize: 11 }
+                                Text { text: I18n.t(root.language, "followPointer"); color: "#819A8D"; font.pixelSize: 9 }
                             }
                             Switch {
                                 checked: root.ambientLight
@@ -477,8 +477,8 @@ Item {
                             ColumnLayout {
                                 Layout.fillWidth: true
                                 spacing: 5
-                                Text { text: "Azaltılmış hareket"; color: "#E4EFE8"; font.pixelSize: 11 }
-                                Text { text: "Animasyon yoğunluğunu düşür"; color: "#819A8D"; font.pixelSize: 9 }
+                                Text { text: I18n.t(root.language, "reducedMotion"); color: "#E4EFE8"; font.pixelSize: 11 }
+                                Text { text: I18n.t(root.language, "reduceAnimation"); color: "#819A8D"; font.pixelSize: 9 }
                             }
                             Switch {
                                 checked: root.reducedMotion
@@ -611,7 +611,7 @@ Item {
                     Layout.fillWidth: true
                     Item { Layout.fillWidth: true }
                     Button {
-                        text: "Kapat"
+                        text: I18n.t(root.language, "close")
                         onClicked: customizationPopup.close()
                         background: Rectangle { radius: 10; color: "#315B48" }
                         contentItem: Text { text: parent.text; color: "#F0FFF5"; font.pixelSize: 11; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; leftPadding: 16; rightPadding: 16; topPadding: 8; bottomPadding: 8 }
