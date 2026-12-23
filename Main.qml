@@ -12,6 +12,7 @@ Window {
     minimumHeight: 600
     color: "#050A0A"
     title: "Stellar Music"
+    flags: Qt.Window
 
     property bool splashFinished: false
     property bool playerReady: playerLoader.status === Loader.Ready
