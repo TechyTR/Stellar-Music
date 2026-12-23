@@ -109,7 +109,7 @@ Item {
         property real time: root.animationTime
         property real pressure: root.dragging ? 1.0 : 0.18
 
-        fragmentShader: "qrc:/qt/qml/StellarMusic/shaders/shaders/liquid.frag.qsb"
+        fragmentShader: "qrc:/qt/qml/StellarMusic/shaders/liquid.frag.qsb"
 
         Behavior on x {
             enabled: !root.dragging && !root.reducedMotion
