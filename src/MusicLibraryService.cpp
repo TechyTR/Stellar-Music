@@ -295,6 +295,7 @@ void MusicLibraryService::requestCatalog(const QString &query, const QStringList
             if (coverUrl.isEmpty())
                 coverUrl = item.value(QStringLiteral("image")).toString();
             track.insert(QStringLiteral("coverUrl"), coverUrl);
+            track.insert(QStringLiteral("coverSource"), coverUrl);
 
             track.insert(QStringLiteral("streamUrl"), item.value(QStringLiteral("audio")).toString());
             const QString downloadUrl = item.value(QStringLiteral("audiodownload")).toString();
@@ -435,6 +436,76 @@ void MusicLibraryService::downloadTrack(const QVariantMap &track)
     startNextDownload();
 }
 
+void MusicLibraryService::cacheArtwork(const QVariantMap &track)
+{
+    const QUrl imageUrl(track.value(QStringLiteral("coverUrl")).toString());
+    if (imageUrl.scheme() != QStringLiteral("https")
+        || imageUrl.host() != QStringLiteral("usercontent.jamendo.com")) {
+        return;
+    }
+
+    QNetworkRequest request(imageUrl);
+    request.setHeader(QNetworkRequest::UserAgentHeader,
+                      QStringLiteral("StellarMusic/0.2 (open-source music discovery)"));
+
+    QNetworkReply *reply = m_network.get(request);
+    connect(reply, &QNetworkReply::downloadProgress, this,
+            [reply](qint64 received, qint64) {
+        if (received > 8LL * 1024LL * 1024LL)
+            reply->abort();
+    });
+
+    connect(reply, &QNetworkReply::finished, this, [this, reply, track]() {
+        const QByteArray bytes = reply->readAll();
+        const auto networkError = reply->error();
+        reply->deleteLater();
+
+        if (networkError != QNetworkReply::NoError || bytes.isEmpty()
+            || bytes.size() > 8LL * 1024LL * 1024LL) {
+            return;
+        }
+
+        const QString trackId = track.value(QStringLiteral("id")).toString();
+        if (trackId.isEmpty())
+            return;
+
+        const QString coverFileName = trackId + QStringLiteral("_cover.jpg");
+        const QString coverPath = QDir(m_libraryPath).filePath(coverFileName);
+        QSaveFile imageFile(coverPath);
+        if (!imageFile.open(QIODevice::WriteOnly)
+            || imageFile.write(bytes) != bytes.size()
+            || !imageFile.commit()) {
+            return;
+        }
+
+        for (qsizetype index = 0; index < m_offlineTracks.size(); ++index) {
+            QVariantMap stored = m_offlineTracks.at(index).toMap();
+            if (stored.value(QStringLiteral("id")).toString() != trackId)
+                continue;
+            stored.insert(QStringLiteral("coverFileName"), coverFileName);
+            stored.insert(QStringLiteral("coverPath"), coverPath);
+            stored.insert(QStringLiteral("coverSource"), QUrl::fromLocalFile(coverPath).toString());
+            m_offlineTracks[index] = stored;
+            break;
+        }
+
+        for (qsizetype index = 0; index < m_searchResults.size(); ++index) {
+            QVariantMap result = m_searchResults.at(index).toMap();
+            if (result.value(QStringLiteral("id")).toString() != trackId)
+                continue;
+            result.insert(QStringLiteral("coverFileName"), coverFileName);
+            result.insert(QStringLiteral("coverPath"), coverPath);
+            result.insert(QStringLiteral("coverSource"), QUrl::fromLocalFile(coverPath).toString());
+            m_searchResults[index] = result;
+            break;
+        }
+
+        saveManifest();
+        emit offlineTracksChanged();
+        emit searchResultsChanged();
+    });
+}
+
 void MusicLibraryService::startNextDownload()
 {
     if (m_downloadQueue.isEmpty()) {
@@ -511,6 +582,7 @@ void MusicLibraryService::startNextDownload()
         stored.insert(QStringLiteral("downloaded"), true);
         stored.insert(QStringLiteral("fileSize"), bytes.size());
         m_offlineTracks.append(stored);
+        cacheArtwork(stored);
         m_packBytes += bytes.size();
         ++m_downloadedCount;
 
@@ -561,6 +633,8 @@ bool MusicLibraryService::saveManifest() const
     for (const QVariant &value : m_offlineTracks) {
         QVariantMap portableTrack = value.toMap();
         portableTrack.remove(QStringLiteral("filePath"));
+        portableTrack.remove(QStringLiteral("coverPath"));
+        portableTrack.remove(QStringLiteral("coverSource"));
         entries.append(QJsonObject::fromVariantMap(portableTrack));
     }
 
@@ -602,6 +676,16 @@ void MusicLibraryService::loadManifest()
         track.insert(QStringLiteral("filePath"), path);
         if (fileName.isEmpty())
             track.insert(QStringLiteral("fileName"), QFileInfo(path).fileName());
+
+        const QString coverFileName = track.value(QStringLiteral("coverFileName")).toString();
+        const QString coverPath = QDir(m_libraryPath).filePath(coverFileName);
+        if (!coverFileName.isEmpty() && QFileInfo::exists(coverPath)) {
+            track.insert(QStringLiteral("coverPath"), coverPath);
+            track.insert(QStringLiteral("coverSource"), QUrl::fromLocalFile(coverPath).toString());
+        } else {
+            track.insert(QStringLiteral("coverSource"), track.value(QStringLiteral("coverUrl")).toString());
+        }
+
         m_offlineTracks.append(track);
     }
 }
