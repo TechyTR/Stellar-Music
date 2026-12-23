@@ -211,6 +211,5 @@ Window {
         anchors.bottomMargin: 104
         z: 5
         reducedMotion: settingsPage.reducedMotion
-        onCurrentIndexChanged: pages.currentIndex = currentIndex
     }
 }
