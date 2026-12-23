@@ -67,6 +67,7 @@ public:
     Q_INVOKABLE void toggleLoop();
     Q_INVOKABLE void toggleShuffle();
     Q_INVOKABLE void refreshOfflineLibrary();
+    Q_INVOKABLE void setApplicationIcon(const QString &style);
 
 signals:
     void statusChanged();
