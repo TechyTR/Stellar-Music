@@ -21,6 +21,7 @@ class MusicLibraryService final : public QObject
     Q_PROPERTY(QVariantList offlineTracks READ offlineTracks NOTIFY offlineTracksChanged)
     Q_PROPERTY(QString currentTitle READ currentTitle NOTIFY currentTrackChanged)
     Q_PROPERTY(QString currentArtist READ currentArtist NOTIFY currentTrackChanged)
+    Q_PROPERTY(QVariantList currentCoverColors READ currentCoverColors NOTIFY currentTrackChanged)
     Q_PROPERTY(bool playing READ playing NOTIFY playingChanged)
     Q_PROPERTY(qreal volume READ volume WRITE setVolume NOTIFY volumeChanged)
     Q_PROPERTY(qint64 position READ position NOTIFY positionChanged)
@@ -44,6 +45,7 @@ public:
     QVariantList offlineTracks() const;
     QString currentTitle() const;
     QString currentArtist() const;
+    QVariantList currentCoverColors() const;
     bool playing() const;
     qreal volume() const;
     void setVolume(qreal value);
@@ -92,6 +94,7 @@ private:
     void handlePackTagFailure(const QString &message);
     void buildPackDownloadQueue();
     void cacheArtwork(const QVariantMap &track);
+    void updateCoverPalette(const QVariantMap &track);
     void startNextDownload();
     void finishDownloadQueue();
     bool isDownloaded(const QString &trackId) const;
@@ -110,6 +113,7 @@ private:
     QString m_libraryPath;
     QString m_currentTitle;
     QString m_currentArtist;
+    QVariantList m_currentCoverColors;
 
     QVariantList m_searchResults;
     QVariantList m_offlineTracks;
