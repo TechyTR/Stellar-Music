@@ -3,15 +3,12 @@ import QtQuick.Layouts
 import QtQuick.Controls
 import StellarMusic 1.0
 
-Window {
+Item {
     id: root
 
-    visible: true
-    width: 1280
-    height: 800
-    minimumWidth: 900
-    minimumHeight: 600
-    color: settingsPage.themeName === "Basic" ? "#0B1015"
+    Rectangle {
+        anchors.fill: parent
+        color: settingsPage.themeName === "Basic" ? "#0B1015"
          : settingsPage.themeName === "Frosted Glass (Beta)" ? "#10161B"
          : settingsPage.themeName === "Liquid Glass (Beta)" ? "#0B1118"
          : "#070C0D"
@@ -26,7 +23,6 @@ Window {
             pausedForBackground = false;
         }
     }
-    title: "Stellar Music — Aurora"
 
     Component.onCompleted: {
         if (musicService.clientId.trim().length === 0
