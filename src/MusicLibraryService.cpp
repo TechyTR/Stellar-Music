@@ -209,11 +209,18 @@ void MusicLibraryService::requestCatalog(const QString &query, const QStringList
             track.insert(QStringLiteral("duration"), item.value(QStringLiteral("duration")).toInt());
             track.insert(QStringLiteral("coverUrl"), item.value(QStringLiteral("album_image")).toString());
             track.insert(QStringLiteral("streamUrl"), item.value(QStringLiteral("audio")).toString());
-            track.insert(QStringLiteral("downloadUrl"), item.value(QStringLiteral("audiodownload")).toString());
+            const QString downloadUrl = item.value(QStringLiteral("audiodownload")).toString();
+            const QString licenseUrl = item.value(QStringLiteral("license_ccurl")).toString();
+            const bool hasCreativeCommonsLicense =
+                licenseUrl.startsWith(QStringLiteral("https://creativecommons.org/licenses/"))
+                || licenseUrl.startsWith(QStringLiteral("http://creativecommons.org/licenses/"));
+
+            track.insert(QStringLiteral("downloadUrl"), downloadUrl);
             track.insert(QStringLiteral("downloadAllowed"),
                           item.value(QStringLiteral("audiodownload_allowed")).toBool()
-                              && !item.value(QStringLiteral("audiodownload")).toString().isEmpty());
-            track.insert(QStringLiteral("licenseUrl"), item.value(QStringLiteral("license_ccurl")).toString());
+                              && !downloadUrl.isEmpty()
+                              && hasCreativeCommonsLicense);
+            track.insert(QStringLiteral("licenseUrl"), licenseUrl);
             track.insert(QStringLiteral("shareUrl"), item.value(QStringLiteral("shareurl")).toString());
             track.insert(QStringLiteral("source"), QStringLiteral("Jamendo"));
             track.insert(QStringLiteral("downloaded"), isDownloaded(track.value(QStringLiteral("id")).toString()));
@@ -359,6 +366,16 @@ void MusicLibraryService::startNextDownload()
         ++m_downloadedCount;
 
         saveManifest();
+
+        for (qsizetype index = 0; index < m_searchResults.size(); ++index) {
+            QVariantMap result = m_searchResults.at(index).toMap();
+            if (result.value(QStringLiteral("id")).toString() == id) {
+                result.insert(QStringLiteral("downloaded"), true);
+                m_searchResults[index] = result;
+            }
+        }
+
+        emit searchResultsChanged();
         emit offlineTracksChanged();
         emit downloadProgressChanged();
 
