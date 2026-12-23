@@ -45,6 +45,7 @@ qt_add_executable(stellar-music
 qt_add_qml_module(stellar-music
     URI StellarMusic
     VERSION 1.0
+    RESOURCE_PREFIX "/qt/qml"
     QML_FILES
         Main.qml
         components/TouchlightField.qml
