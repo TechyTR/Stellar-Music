@@ -21,7 +21,7 @@ Item {
         property real rippleProgress: root.effectsEnabled ? root.rippleProgress : -1.0
         property real time: root.animationTime
 
-        fragmentShader: "qrc:/qt/qml/StellarMusic/shaders/shaders/touchlight.frag.qsb"
+        fragmentShader: "qrc:/qt/qml/StellarMusic/shaders/touchlight.frag.qsb"
     }
 
     Timer {
