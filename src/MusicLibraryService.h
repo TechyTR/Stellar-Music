@@ -96,5 +96,4 @@ private:
     int m_downloadTarget = 0;
     int m_downloadedCount = 0;
     qint64 m_packBytes = 0;
-    qint64 m_maxPackBytes = 512LL * 1024LL * 1024LL;
 };
