@@ -16,6 +16,9 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QNetworkReply>
+#include <QImage>
+#include <QColor>
+#include <QFileInfo>
 #include <QNetworkRequest>
 #include <QRegularExpression>
 #include <QRandomGenerator>
@@ -121,6 +124,7 @@ QVariantList MusicLibraryService::searchResults() const { return m_searchResults
 QVariantList MusicLibraryService::offlineTracks() const { return m_offlineTracks; }
 QString MusicLibraryService::currentTitle() const { return m_currentTitle; }
 QString MusicLibraryService::currentArtist() const { return m_currentArtist; }
+QVariantList MusicLibraryService::currentCoverColors() const { return m_currentCoverColors; }
 bool MusicLibraryService::playing() const
 {
     return m_player.playbackState() == QMediaPlayer::PlayingState;
@@ -817,11 +821,64 @@ void MusicLibraryService::playTrack(const QVariantMap &track)
     m_activeTrack = track;
     m_currentTitle = track.value(QStringLiteral("title")).toString();
     m_currentArtist = track.value(QStringLiteral("artist")).toString();
+    updateCoverPalette(track);
     emit currentTrackChanged();
 
     m_player.setSource(source);
     m_player.play();
     setStatus(QStringLiteral("Çalınıyor: %1").arg(m_currentTitle));
+}
+
+
+void MusicLibraryService::updateCoverPalette(const QVariantMap &track)
+{
+    const QString trackId = track.value(QStringLiteral("id")).toString();
+    const QString sourceText = track.value(QStringLiteral("coverSource")).toString().isEmpty()
+        ? track.value(QStringLiteral("coverUrl")).toString()
+        : track.value(QStringLiteral("coverSource")).toString();
+    m_currentCoverColors.clear();
+
+    auto applyImage = [this, trackId](const QImage &sourceImage) {
+        if (sourceImage.isNull() || m_activeTrack.value(QStringLiteral("id")).toString() != trackId)
+            return;
+        const QImage image = sourceImage.convertToFormat(QImage::Format_RGB32).scaled(
+            96, 96, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
+        const qreal positions[] = {0.12, 0.32, 0.50, 0.68, 0.88};
+        for (qreal x : positions) {
+            const int px = qBound(0, qRound(x * (image.width() - 1)), image.width() - 1);
+            m_currentCoverColors.append(image.pixelColor(px, image.height() / 2));
+        }
+        emit currentTrackChanged();
+    };
+
+    if (sourceText.isEmpty()) {
+        emit currentTrackChanged();
+        return;
+    }
+
+    const QUrl source(sourceText);
+    if (source.isLocalFile()) {
+        applyImage(QImage(source.toLocalFile()));
+        return;
+    }
+    if (source.scheme() != QStringLiteral("https")
+        || source.host() != QStringLiteral("usercontent.jamendo.com")) {
+        emit currentTrackChanged();
+        return;
+    }
+
+    QNetworkRequest request(source);
+    request.setHeader(QNetworkRequest::UserAgentHeader, QStringLiteral("StellarMusic/1.1"));
+    QNetworkReply *reply = m_network.get(request);
+    connect(reply, &QNetworkReply::finished, this, [this, reply, applyImage]() {
+        const QByteArray bytes = reply->readAll();
+        if (reply->error() == QNetworkReply::NoError) {
+            QImage image;
+            image.loadFromData(bytes);
+            applyImage(image);
+        }
+        reply->deleteLater();
+    });
 }
 
 void MusicLibraryService::togglePlayback()
