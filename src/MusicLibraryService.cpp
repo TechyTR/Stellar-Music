@@ -4,6 +4,7 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QHash>
 #include <QIODevice>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -22,6 +23,7 @@ namespace {
 constexpr auto kJamendoTracksUrl = "https://api.jamendo.com/v3.0/tracks/";
 constexpr auto kJamendoTrackFileUrl = "https://api.jamendo.com/v3.0/tracks/file/";
 constexpr qint64 kMaxSingleFileBytes = 80LL * 1024LL * 1024LL;
+constexpr qint64 kMaxPackBytes = 512LL * 1024LL * 1024LL;
 
 QString safeFileStem(const QString &value)
 {
@@ -31,6 +33,12 @@ QString safeFileStem(const QString &value)
     while (result.startsWith('.'))
         result.remove(0, 1);
     return result.isEmpty() ? QStringLiteral("track") : result.left(72);
+}
+
+bool isCreativeCommonsUrl(const QString &url)
+{
+    return url.startsWith(QStringLiteral("https://creativecommons.org/licenses/"))
+        || url.startsWith(QStringLiteral("http://creativecommons.org/licenses/"));
 }
 }
 
@@ -115,16 +123,68 @@ void MusicLibraryService::search(const QString &query, const QStringList &tags)
 
 void MusicLibraryService::prepareOfflinePack(const QStringList &tags, int trackCount)
 {
-    if (tags.isEmpty()) {
-        setStatus(QStringLiteral("Önce en az bir müzik tarzı seç."));
+    if (m_busy) {
+        setStatus(QStringLiteral("Başka bir müzik işlemi devam ediyor."));
         return;
     }
 
-    const int boundedCount = qBound(1, trackCount, 80);
-    m_downloadTarget = boundedCount;
+    m_packTags.clear();
+    for (const QString &tag : tags) {
+        const QString cleaned = tag.trimmed().toLower();
+        if (!cleaned.isEmpty() && !m_packTags.contains(cleaned))
+            m_packTags.append(cleaned);
+    }
+
+    if (m_packTags.isEmpty()) {
+        setStatus(QStringLiteral("Önce en az bir müzik tarzı seç."));
+        return;
+    }
+    if (m_clientId.trimmed().isEmpty()) {
+        setStatus(QStringLiteral("Jamendo Client ID gerekli. Ayarlar bölümüne ekleyebilirsin."));
+        return;
+    }
+
+    m_downloadTarget = qBound(1, trackCount, 80);
     m_downloadedCount = 0;
     m_packBytes = 0;
-    requestCatalog(QString(), tags, true, 200);
+    m_packTagIndex = 0;
+    m_packCandidates.clear();
+    m_downloadQueue.clear();
+
+    setBusy(true);
+    requestNextPackTag();
+}
+
+void MusicLibraryService::requestNextPackTag()
+{
+    if (m_packTagIndex >= m_packTags.size()) {
+        buildPackDownloadQueue();
+        return;
+    }
+
+    const QString tag = m_packTags.at(m_packTagIndex);
+    setStatus(QStringLiteral("%1 türünde açık lisanslı müzik aranıyor…").arg(tag));
+    requestCatalog(QString(), {tag}, true, 200);
+}
+
+void MusicLibraryService::handlePackTagFailure(const QString &message)
+{
+    if (m_packTagIndex + 1 < m_packTags.size()) {
+        ++m_packTagIndex;
+        setBusy(false);
+        requestNextPackTag();
+        return;
+    }
+
+    if (!m_packCandidates.isEmpty()) {
+        setStatus(QStringLiteral("Bazı türler aranamadı; bulunan parçalarla paket hazırlanıyor."));
+        buildPackDownloadQueue();
+        return;
+    }
+
+    m_preparingPack = false;
+    setBusy(false);
+    setStatus(message);
 }
 
 void MusicLibraryService::requestCatalog(const QString &query, const QStringList &tags,
@@ -134,13 +194,15 @@ void MusicLibraryService::requestCatalog(const QString &query, const QStringList
         setStatus(QStringLiteral("Jamendo Client ID gerekli. Ayarlar bölümüne ekleyebilirsin."));
         return;
     }
-    if (m_busy) {
+    if (m_busy && !preparePack) {
         setStatus(QStringLiteral("Başka bir müzik işlemi devam ediyor."));
         return;
     }
 
     m_preparingPack = preparePack;
-    m_downloadQueue.clear();
+    if (!preparePack)
+        m_downloadQueue.clear();
+
     setBusy(true);
     setStatus(QStringLiteral("Açık lisanslı müzik kataloğu aranıyor…"));
 
@@ -151,6 +213,7 @@ void MusicLibraryService::requestCatalog(const QString &query, const QStringList
     parameters.addQueryItem(QStringLiteral("limit"), QString::number(qBound(1, limit, 200)));
     parameters.addQueryItem(QStringLiteral("audioformat"), QStringLiteral("mp32"));
     parameters.addQueryItem(QStringLiteral("audiodlformat"), QStringLiteral("mp32"));
+    parameters.addQueryItem(QStringLiteral("imagesize"), QStringLiteral("300"));
     parameters.addQueryItem(QStringLiteral("include"), QStringLiteral("licenses musicinfo"));
     parameters.addQueryItem(QStringLiteral("type"), QStringLiteral("single albumtrack"));
 
@@ -166,34 +229,45 @@ void MusicLibraryService::requestCatalog(const QString &query, const QStringList
                       QStringLiteral("StellarMusic/0.2 (open-source music discovery)"));
     QNetworkReply *reply = m_network.get(request);
 
-    connect(reply, &QNetworkReply::finished, this, [this, reply]() {
+    connect(reply, &QNetworkReply::finished, this, [this, reply, query, tags]() {
         const QByteArray payload = reply->readAll();
         const auto networkError = reply->error();
         const QString networkMessage = reply->errorString();
         reply->deleteLater();
 
         if (networkError != QNetworkReply::NoError) {
-            setBusy(false);
-            m_preparingPack = false;
-            setStatus(QStringLiteral("Müzik kataloğuna ulaşılamadı: %1").arg(networkMessage));
+            if (m_preparingPack) {
+                handlePackTagFailure(QStringLiteral("Müzik kataloğuna ulaşılamadı: %1")
+                                         .arg(networkMessage));
+            } else {
+                setBusy(false);
+                setStatus(QStringLiteral("Müzik kataloğuna ulaşılamadı: %1").arg(networkMessage));
+            }
             return;
         }
 
         const QJsonDocument document = QJsonDocument::fromJson(payload);
         if (!document.isObject()) {
-            setBusy(false);
-            m_preparingPack = false;
-            setStatus(QStringLiteral("Müzik kataloğundan geçersiz yanıt alındı."));
+            if (m_preparingPack) {
+                handlePackTagFailure(QStringLiteral("Müzik kataloğundan geçersiz yanıt alındı."));
+            } else {
+                setBusy(false);
+                setStatus(QStringLiteral("Müzik kataloğundan geçersiz yanıt alındı."));
+            }
             return;
         }
 
         const QJsonObject response = document.object();
         const QJsonObject headers = response.value(QStringLiteral("headers")).toObject();
         if (headers.value(QStringLiteral("status")).toString() != QStringLiteral("success")) {
-            setBusy(false);
-            m_preparingPack = false;
-            setStatus(headers.value(QStringLiteral("error_message")).toString(
-                QStringLiteral("Müzik kataloğu isteği başarısız.")));
+            const QString error = headers.value(QStringLiteral("error_message")).toString(
+                QStringLiteral("Müzik kataloğu isteği başarısız."));
+            if (m_preparingPack)
+                handlePackTagFailure(error);
+            else {
+                setBusy(false);
+                setStatus(error);
+            }
             return;
         }
 
@@ -207,13 +281,16 @@ void MusicLibraryService::requestCatalog(const QString &query, const QStringList
             track.insert(QStringLiteral("artist"), item.value(QStringLiteral("artist_name")).toString());
             track.insert(QStringLiteral("album"), item.value(QStringLiteral("album_name")).toString());
             track.insert(QStringLiteral("duration"), item.value(QStringLiteral("duration")).toInt());
-            track.insert(QStringLiteral("coverUrl"), item.value(QStringLiteral("album_image")).toString());
+
+            QString coverUrl = item.value(QStringLiteral("album_image")).toString();
+            if (coverUrl.isEmpty())
+                coverUrl = item.value(QStringLiteral("image")).toString();
+            track.insert(QStringLiteral("coverUrl"), coverUrl);
+
             track.insert(QStringLiteral("streamUrl"), item.value(QStringLiteral("audio")).toString());
             const QString downloadUrl = item.value(QStringLiteral("audiodownload")).toString();
             const QString licenseUrl = item.value(QStringLiteral("license_ccurl")).toString();
-            const bool hasCreativeCommonsLicense =
-                licenseUrl.startsWith(QStringLiteral("https://creativecommons.org/licenses/"))
-                || licenseUrl.startsWith(QStringLiteral("http://creativecommons.org/licenses/"));
+            const bool hasCreativeCommonsLicense = isCreativeCommonsUrl(licenseUrl);
 
             track.insert(QStringLiteral("downloadUrl"), downloadUrl);
             track.insert(QStringLiteral("downloadAllowed"),
@@ -223,14 +300,16 @@ void MusicLibraryService::requestCatalog(const QString &query, const QStringList
             track.insert(QStringLiteral("licenseUrl"), licenseUrl);
             track.insert(QStringLiteral("shareUrl"), item.value(QStringLiteral("shareurl")).toString());
             track.insert(QStringLiteral("source"), QStringLiteral("Jamendo"));
-            track.insert(QStringLiteral("downloaded"), isDownloaded(track.value(QStringLiteral("id")).toString()));
+            track.insert(QStringLiteral("downloaded"),
+                          isDownloaded(track.value(QStringLiteral("id")).toString()));
+            if (m_preparingPack)
+                track.insert(QStringLiteral("matchedTag"), tags.value(0));
             found.append(track);
         }
 
-        m_searchResults = found;
-        emit searchResultsChanged();
-
         if (!m_preparingPack) {
+            m_searchResults = found;
+            emit searchResultsChanged();
             setBusy(false);
             setStatus(QStringLiteral("%1 parça bulundu. İndirme izni olan parçalar çevrimdışı kaydedilebilir.")
                           .arg(found.size()));
@@ -240,21 +319,78 @@ void MusicLibraryService::requestCatalog(const QString &query, const QStringList
         for (const QVariant &value : found) {
             const QVariantMap track = value.toMap();
             const QString id = track.value(QStringLiteral("id")).toString();
-            if (!track.value(QStringLiteral("downloadAllowed")).toBool() || isDownloaded(id))
+            if (id.isEmpty())
                 continue;
-            m_downloadQueue.append(track);
-            if (m_downloadQueue.size() >= m_downloadTarget)
-                break;
+
+            bool alreadyAdded = false;
+            for (const QVariant &candidate : std::as_const(m_packCandidates)) {
+                if (candidate.toMap().value(QStringLiteral("id")).toString() == id) {
+                    alreadyAdded = true;
+                    break;
+                }
+            }
+            if (!alreadyAdded)
+                m_packCandidates.append(track);
         }
 
-        if (m_downloadQueue.isEmpty()) {
-            finishDownloadQueue();
-            setStatus(QStringLiteral("Bu seçimlerde indirilebilir yeni parça bulunamadı."));
+        if (m_packTagIndex + 1 < m_packTags.size()) {
+            ++m_packTagIndex;
+            setBusy(false);
+            requestNextPackTag();
             return;
         }
 
-        startNextDownload();
+        buildPackDownloadQueue();
     });
+}
+
+void MusicLibraryService::buildPackDownloadQueue()
+{
+    QHash<QString, QList<QVariantMap>> candidatesByTag;
+    for (const QVariant &value : std::as_const(m_packCandidates)) {
+        const QVariantMap track = value.toMap();
+        if (!track.value(QStringLiteral("downloadAllowed")).toBool())
+            continue;
+        if (isDownloaded(track.value(QStringLiteral("id")).toString()))
+            continue;
+
+        const QString tag = track.value(QStringLiteral("matchedTag")).toString();
+        candidatesByTag[tag].append(track);
+    }
+
+    m_downloadQueue.clear();
+    int round = 0;
+    bool addedInRound = true;
+
+    while (m_downloadQueue.size() < m_downloadTarget && addedInRound) {
+        addedInRound = false;
+        for (const QString &tag : std::as_const(m_packTags)) {
+            const QList<QVariantMap> tracks = candidatesByTag.value(tag);
+            if (round >= tracks.size())
+                continue;
+
+            m_downloadQueue.append(tracks.at(round));
+            addedInRound = true;
+            if (m_downloadQueue.size() >= m_downloadTarget)
+                break;
+        }
+        ++round;
+    }
+
+    m_searchResults = m_packCandidates;
+    emit searchResultsChanged();
+
+    if (m_downloadQueue.isEmpty()) {
+        m_preparingPack = false;
+        setBusy(false);
+        setStatus(QStringLiteral("Seçtiğin türlerde yeni indirilebilir parça bulunamadı."));
+        return;
+    }
+
+    setStatus(QStringLiteral("%1 türden %2 parçalık dengeli paket indiriliyor…")
+                  .arg(m_packTags.size())
+                  .arg(m_downloadQueue.size()));
+    startNextDownload();
 }
 
 void MusicLibraryService::downloadTrack(const QVariantMap &track)
@@ -278,6 +414,8 @@ void MusicLibraryService::downloadTrack(const QVariantMap &track)
         return;
     }
 
+    m_packTags.clear();
+    m_packCandidates.clear();
     m_downloadQueue = {track};
     m_downloadTarget = 1;
     m_downloadedCount = 0;
@@ -338,16 +476,16 @@ void MusicLibraryService::startNextDownload()
         }
 
         if (bytes.size() > kMaxSingleFileBytes
-            || m_packBytes + bytes.size() > m_maxPackBytes) {
+            || m_packBytes + bytes.size() > kMaxPackBytes) {
             m_downloadQueue.clear();
             setStatus(QStringLiteral("Çevrimdışı paket 512 MB sınırına ulaştı."));
             finishDownloadQueue();
             return;
         }
 
-        const QString id = m_activeTrack.value(QStringLiteral("id")).toString();
+        const QString trackId = m_activeTrack.value(QStringLiteral("id")).toString();
         const QString title = safeFileStem(m_activeTrack.value(QStringLiteral("title")).toString());
-        const QString filePath = QDir(m_libraryPath).filePath(id + QStringLiteral("_") + title
+        const QString filePath = QDir(m_libraryPath).filePath(trackId + QStringLiteral("_") + title
                                                                + QStringLiteral(".mp3"));
         QSaveFile output(filePath);
         if (!output.open(QIODevice::WriteOnly) || output.write(bytes) != bytes.size()
@@ -365,11 +503,12 @@ void MusicLibraryService::startNextDownload()
         m_packBytes += bytes.size();
         ++m_downloadedCount;
 
-        saveManifest();
+        if (!saveManifest())
+            setStatus(QStringLiteral("Parça kaydedildi ancak kütüphane listesi yazılamadı."));
 
         for (qsizetype index = 0; index < m_searchResults.size(); ++index) {
             QVariantMap result = m_searchResults.at(index).toMap();
-            if (result.value(QStringLiteral("id")).toString() == id) {
+            if (result.value(QStringLiteral("id")).toString() == trackId) {
                 result.insert(QStringLiteral("downloaded"), true);
                 m_searchResults[index] = result;
             }
