@@ -69,13 +69,13 @@ Launch:
 
 The recommended installer is the Debian package:
 
-    Stellar-Music-1.1.0-amd64.deb
+    Stellar-Music-1.2.0-amd64.deb
 
 Download the `.deb` from the GitHub Actions artifact or GitHub Release, then open it on the ETAP desktop and choose **Install** in the package installer. The package registers Stellar Music in the application menu and installs its icon. Its Debian dependencies are declared in the package metadata so the package manager can resolve them.
 
 Terminal installation is also available if permitted by the school's device policy:
 
-    sudo apt install ./Stellar-Music-1.1.0-amd64.deb
+    sudo apt install ./Stellar-Music-1.2.0-amd64.deb
 
 The package targets 64-bit Debian-compatible systems (amd64). The CI build does not replace a real ETAP 23 device test; audio output, touch input, Qt runtime availability and menu integration must still be verified on the target board. The portable tar.gz archive remains available as an alternative, but is not the recommended school installation method.
 
