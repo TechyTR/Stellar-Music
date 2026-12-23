@@ -16,6 +16,9 @@ Item {
     property string nowBarStyle: preferences.nowBarStyle
     property string iconStyle: preferences.iconStyle
     property string sticker: preferences.sticker
+    property real stickerScale: preferences.stickerScale
+    property real stickerX: preferences.stickerX
+    property real stickerY: preferences.stickerY
 
     Settings {
         id: preferences
@@ -27,6 +30,9 @@ Item {
         property string nowBarStyle: "Stellar Island"
         property string iconStyle: "Stellar Star"
         property string sticker: "Yok"
+        property real stickerScale: 1.0
+        property real stickerX: 0.84
+        property real stickerY: 0.12
     }
 
     onThemeNameChanged: preferences.themeName = themeName
@@ -36,6 +42,9 @@ Item {
     onNowBarStyleChanged: preferences.nowBarStyle = nowBarStyle
     onIconStyleChanged: preferences.iconStyle = iconStyle
     onStickerChanged: preferences.sticker = sticker
+    onStickerScaleChanged: preferences.stickerScale = stickerScale
+    onStickerXChanged: preferences.stickerX = stickerX
+    onStickerYChanged: preferences.stickerY = stickerY
 
     onSelectedTagsChanged: musicService.setPreferredTags(selectedTags)
 
@@ -500,4 +509,101 @@ Item {
             }
         }
     }
+
+    Popup {
+        id: customizationPopup
+        parent: Overlay.overlay
+        x: (Overlay.overlay.width - width) / 2
+        y: (Overlay.overlay.height - height) / 2
+        width: Math.min(root.width - 40, 520)
+        height: Math.min(root.height - 40, 570)
+        modal: true
+        focus: true
+        padding: 20
+        closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
+        background: Rectangle {
+            radius: 22
+            color: "#F0121D1C"
+            border.color: "#648B9A7A"
+        }
+        contentItem: Flickable {
+            clip: true
+            contentWidth: width
+            contentHeight: studioColumn.implicitHeight
+            ColumnLayout {
+                id: studioColumn
+                width: parent.width
+                spacing: 13
+                Text { text: "Kişiselleştirme stüdyosu"; color: "#F0F8F2"; font.pixelSize: 20; font.weight: Font.DemiBold }
+                Text { text: "Görünüm tercihlerin otomatik kaydedilir."; color: "#91AA9B"; font.pixelSize: 10 }
+                Text { text: "Now Bar / Island tasarımı"; color: "#E4EFE8"; font.pixelSize: 12; font.weight: Font.DemiBold }
+                ComboBox {
+                    Layout.fillWidth: true
+                    model: ["Stellar Island", "Dynamic Island", "Samsung Now Bar", "Xiaomi Island", "Kompakt"]
+                    currentIndex: Math.max(0, model.indexOf(root.nowBarStyle))
+                    onActivated: root.nowBarStyle = currentText
+                }
+                Text { text: "Uygulama simgesi"; color: "#E4EFE8"; font.pixelSize: 12; font.weight: Font.DemiBold }
+                Flow {
+                    Layout.fillWidth: true
+                    spacing: 8
+                    Repeater {
+                        model: [
+                            { name: "Stellar Star", glyph: "✳" },
+                            { name: "Orbit", glyph: "◉" },
+                            { name: "Comet", glyph: "☄" },
+                            { name: "Wave", glyph: "≋" }
+                        ]
+                        delegate: Button {
+                            required property var modelData
+                            checkable: true
+                            checked: root.iconStyle === modelData.name
+                            text: modelData.glyph + "  " + modelData.name
+                            onClicked: root.iconStyle = modelData.name
+                            background: Rectangle { radius: 11; color: parent.checked ? "#315B48" : "#251D2926"; border.color: parent.checked ? "#83B99A" : "#425C5148" }
+                            contentItem: Text { text: parent.text; color: "#EAF4ED"; font.pixelSize: 10; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
+                        }
+                    }
+                }
+                Text { text: "Arayüz çıkartması"; color: "#E4EFE8"; font.pixelSize: 12; font.weight: Font.DemiBold }
+                Flow {
+                    Layout.fillWidth: true
+                    spacing: 8
+                    Repeater {
+                        model: ["Yok", "✦", "☄", "♫", "☾", "✿", "⚡", "♡"]
+                        delegate: Button {
+                            required property string modelData
+                            checkable: true
+                            checked: root.sticker === modelData
+                            text: modelData
+                            onClicked: root.sticker = modelData
+                            background: Rectangle { radius: 10; color: parent.checked ? "#315B48" : "#251D2926"; border.color: parent.checked ? "#83B99A" : "#425C5148" }
+                            contentItem: Text { text: parent.text; color: "#EAF4ED"; font.pixelSize: 17; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
+                        }
+                    }
+                }
+                Text { text: "Boyut"; color: "#E4EFE8"; font.pixelSize: 12; font.weight: Font.DemiBold }
+                Slider { Layout.fillWidth: true; from: 0.7; to: 2.0; value: root.stickerScale; onMoved: root.stickerScale = value }
+                Text { text: "Çıkartmayı ana ekranda sürükleyerek konumlandırabilirsin."; color: "#91AA9B"; font.pixelSize: 10; wrapMode: Text.WordWrap; Layout.fillWidth: true }
+                Button {
+                    Layout.fillWidth: true
+                    text: "Çıkartma konumunu sıfırla"
+                    onClicked: { root.stickerX = 0.84; root.stickerY = 0.12; }
+                    background: Rectangle { radius: 10; color: "#251D2926"; border.color: "#425C5148" }
+                    contentItem: Text { text: parent.text; color: "#C6D9CC"; font.pixelSize: 10; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
+                }
+                RowLayout {
+                    Layout.fillWidth: true
+                    Item { Layout.fillWidth: true }
+                    Button {
+                        text: "Kapat"
+                        onClicked: customizationPopup.close()
+                        background: Rectangle { radius: 10; color: "#315B48" }
+                        contentItem: Text { text: parent.text; color: "#F0FFF5"; font.pixelSize: 11; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; leftPadding: 16; rightPadding: 16; topPadding: 8; bottomPadding: 8 }
+                    }
+                }
+            }
+        }
+    }
+
 }
