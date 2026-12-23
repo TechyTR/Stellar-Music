@@ -60,7 +60,6 @@ signals:
 private:
     void requestCatalog(const QString &query, const QStringList &tags,
                         bool preparePack, int limit);
-    void handleCatalogResponse();
     void startNextDownload();
     void finishDownloadQueue();
     bool isDownloaded(const QString &trackId) const;
