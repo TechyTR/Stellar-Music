@@ -7,7 +7,7 @@
   "author": "TechyTR",
   "description": "A low-overhead spectrum visualizer preset using the Stellar Aurora palette.",
   "compatibility": {
-    "appMin": "1.1.0",
+    "appMin": "1.2.0",
     "appMax": "1.x"
   },
   "renderer": {
