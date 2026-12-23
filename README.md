@@ -17,12 +17,15 @@ This repository is intentionally separate from the previous Stellar Center music
 - Search the Jamendo catalogue by track, album, artist or tags.
 - Preview catalogue tracks while online.
 - Download only tracks for which the provider explicitly enables downloads and returns a Creative Commons licence URL.
-- Keep the artist, source, track URL and licence URL beside each local audio file.
+- Keep artist, source, track URL, licence URL and concise licence label beside each local audio file.
+- Balance the starter selection across each chosen genre and avoid repeatedly selecting the same artist where the catalogue supports it.
+- Cache album artwork locally so saved tracks retain their covers offline.
 - Play saved files without an internet connection.
-- Save the catalogue manifest and music files to the guest user's persistent application-data directory.
-- Limit a starter-pack operation to 512 MB and each individual file to 80 MB.
+- Save the catalogue manifest and media files to the guest user's persistent application-data directory.
+- Persist the preferred genres between application launches.
+- Limit a starter-pack operation to 512 MB and each individual audio file to 80 MB.
 
-The catalogue screen is not a substitute for licensed commercial streaming services. Tracks are independent releases, and their Creative Commons conditions vary. Stellar Music preserves the licence URL and attribution metadata so those conditions remain visible in the local archive.
+Jamendo is an independent-music catalogue, not a mirror of Spotify or YouTube Music. It does not promise that mainstream commercial releases will be available. Creative Commons conditions differ by track; Stellar Music keeps the licence URL and attribution information with every saved item. Only artist-authorized downloads with a Creative Commons licence URL are accepted by the offline downloader.
 
 ## Technology
 
@@ -62,25 +65,26 @@ Launch:
 1. Connect to the internet.
 2. Create a Jamendo developer application and obtain its Client ID from the [Jamendo Developer Portal](https://devportal.jamendo.com/).
 3. Open Ayarlar, paste the Client ID and choose the music styles you want.
-4. Start the offline starter-pack preparation. The default is 24 tracks; the selector can be adjusted before starting.
-5. Open Kütüphane to search, preview and play your saved music.
+4. Press **Tercihlerini kaydet ve otomatik indir**. The default is 24 tracks; the selector can be adjusted before starting.
+5. Open Kütüphane to search, preview and play saved music.
 
-The Client ID is saved in the local application settings and is not committed to this repository. A production build must use its own registered Client ID. Jamendo's API requires a Client ID for requests; the API response also exposes a per-track download permission field. Stellar Music checks that permission and the Creative Commons licence URL before allowing a download.
+The Client ID is saved in the local application settings and is not committed to this repository. Every Jamendo API call requires a Client ID. Stellar Music also checks Jamendo's per-track download permission and the Creative Commons licence URL before downloading a track.
 
-The download flow is intentionally opt-in: the app first asks for your preferred styles and pack size rather than downloading a large, unwanted collection in the background.
+The download flow is intentionally opt-in: you choose the genres and pack size before the first download. Each selected genre is queried separately so one genre does not dominate the entire starter pack.
 
 ## Preparing a virtual machine for offline use
 
-The local music directory is stored under Qt's AppLocalDataLocation, in a subfolder named OfflineLibrary. On a typical Linux guest this is inside the guest user's local share data directory.
+The local music directory is stored under Qt's AppLocalDataLocation, in a subfolder named OfflineLibrary. On a typical Linux guest this is inside the guest user's local share data directory. The manifest stores relative media filenames, so the folder can be copied to another guest installation without depending on the old absolute path.
 
 For school use:
-1. Complete the first-time setup while the VM has internet access.
-2. Wait until the offline tracks appear in Kütüphane.
-3. Close Stellar Music and shut down the guest cleanly.
-4. Export or copy the entire virtual machine, including its virtual disk. The downloaded music and settings live inside the guest disk; copying only the executable will not include them.
-5. Start that same VM at school. Local tracks are read from disk, so playback does not need internet.
 
-Keep a backup of the VM before making major changes. If you move the offline library to a different guest installation, copy the OfflineLibrary folder and its library.json manifest together.
+1. Complete the first-time setup while the VM has internet access.
+2. Wait until the offline tracks and their covers appear in Kütüphane.
+3. Close Stellar Music and shut down the guest cleanly.
+4. Export or copy the entire virtual machine, including its virtual disk. The downloaded music, covers and settings live inside the guest disk; copying only the executable will not include them.
+5. Start that same VM at school. Local tracks and cached covers are read from disk, so playback does not need internet.
+
+Keep a backup of the VM before making major changes. To move just the music archive to another installation, copy the entire OfflineLibrary folder, including its library.json manifest.
 
 ## Project layout
 
@@ -104,11 +108,11 @@ Keep a backup of the VM before making major changes. If you move the offline lib
 
 ## Current limitations
 
-- Jamendo is the first catalogue adapter. Additional openly licensed catalogues can be added behind the same provider interface.
-- Recommendations currently use selected tags and the provider's search relevance. Personalised ranking based on listening history is a later milestone.
-- Downloaded files are stored locally with a JSON manifest; a dedicated library database, artwork cache and export/import package are planned.
+- Jamendo is the first catalogue adapter. Additional openly licensed catalogues can be added behind a provider interface in a later milestone.
+- Recommendations currently use selected genres and Jamendo's search relevance. Personalised ranking based on listening history is a later milestone.
+- The offline manifest is JSON-based. A dedicated library database and a one-click export/import archive are planned.
 - The glass dock uses a custom shader and an animated connector. Stronger background refraction will require a captured scene texture and a later shader pass.
-- The first Linux CI workflow compiles the application. It does not yet perform interactive GUI or audio-device tests.
+- CI compiles the application. Interactive GUI, touch-device and real audio-device tests are not yet part of the workflow.
 
 ## Licence
 
