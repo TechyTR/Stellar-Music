@@ -22,18 +22,6 @@ Item {
     property real stickerY: appState.stickerY
     property string language: appState.language
 
-    property var selectedTags: musicService.preferredTags
-    property string themeName: preferences.themeName
-    property string accentColor: preferences.accentColor
-    property bool optimizationMode: preferences.optimizationMode
-    property bool backgroundPlayback: preferences.backgroundPlayback
-    property string nowBarStyle: preferences.nowBarStyle
-    property string iconStyle: preferences.iconStyle
-    property string sticker: preferences.sticker
-    property real stickerScale: preferences.stickerScale
-    property real stickerX: preferences.stickerX
-    property real stickerY: preferences.stickerY
-
     onThemeNameChanged: appState.themeName = themeName
     onAccentColorChanged: appState.accentColor = accentColor
     onOptimizationModeChanged: appState.optimizationMode = optimizationMode
@@ -50,25 +38,6 @@ Item {
     onLanguageChanged: appState.language = language
     onAmbientLightChanged: appState.ambientLight = ambientLight
     onReducedMotionChanged: appState.reducedMotion = reducedMotion
-
-    onSelectedTagsChanged: musicService.setPreferredTags(selectedTags)
-
-    Component.onCompleted: musicService.setApplicationIcon(root.iconStyle)
-
-    onThemeNameChanged: preferences.themeName = themeName
-    onAccentColorChanged: preferences.accentColor = accentColor
-    onOptimizationModeChanged: preferences.optimizationMode = optimizationMode
-    onBackgroundPlaybackChanged: preferences.backgroundPlayback = backgroundPlayback
-    onNowBarStyleChanged: preferences.nowBarStyle = nowBarStyle
-    onIconStyleChanged: {
-        preferences.iconStyle = iconStyle;
-        musicService.setApplicationIcon(iconStyle);
-    }
-    onStickerChanged: preferences.sticker = sticker
-    onStickerScaleChanged: preferences.stickerScale = stickerScale
-    onStickerXChanged: preferences.stickerX = stickerX
-    onStickerYChanged: preferences.stickerY = stickerY
-
     onSelectedTagsChanged: musicService.setPreferredTags(selectedTags)
 
     Component.onCompleted: musicService.setApplicationIcon(root.iconStyle)
