@@ -65,22 +65,19 @@ Launch:
 
     ./build/stellar-music
 
-## Running the packaged build on Pardus ETAP 23
+## Installing on Pardus ETAP 23
 
-The CI archive contains the application executable, not a bundled Qt runtime. On the ETAP 23 Debian-based system, install the Qt 6 runtime modules before launching it (package names can vary with the enabled repositories):
+The recommended installer is the Debian package:
 
-    sudo apt update
-    sudo apt install -y libqt6core6 libqt6gui6 libqt6qml6 libqt6quick6 \\
-      libqt6quickcontrols2-6 libqt6multimedia6 qml6-module-qtquick \\
-      qml6-module-qtquick-layouts qml6-module-qtquick-controls \\
-      qml6-module-qt-labs-settings qml6-module-qtmultimedia
+    Stellar-Music-1.1.0-amd64.deb
 
-Extract the downloaded archive, then run the included launcher:
+Download the `.deb` from the GitHub Actions artifact or GitHub Release, then open it on the ETAP desktop and choose **Install** in the package installer. The package registers Stellar Music in the application menu and installs its icon. Its Debian dependencies are declared in the package metadata so the package manager can resolve them.
 
-    tar -xzf Stellar-Music-1.1.0-linux-x86_64.tar.gz
-    ./run.sh
+Terminal installation is also available if permitted by the school's device policy:
 
-If a Qt module is missing, install the corresponding Qt 6 QML runtime package from the enabled Pardus repositories. A real ETAP 23 device test is still required for audio output, touch input and desktop integration.
+    sudo apt install ./Stellar-Music-1.1.0-amd64.deb
+
+The package targets 64-bit Debian-compatible systems (amd64). The CI build does not replace a real ETAP 23 device test; audio output, touch input, Qt runtime availability and menu integration must still be verified on the target board. The portable tar.gz archive remains available as an alternative, but is not the recommended school installation method.
 
 ## First-time music setup
 
