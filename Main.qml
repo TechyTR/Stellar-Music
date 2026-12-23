@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls
+import StellarMusic 1.0
 
 Window {
     id: root
@@ -12,6 +13,11 @@ Window {
     minimumHeight: 720
     color: "#070C0D"
     title: "Stellar Music — Aurora"
+
+    Component.onCompleted: {
+        if (musicService.clientId.trim().length === 0)
+            dock.currentIndex = 2;
+    }
 
     TouchlightField {
         anchors.fill: parent
