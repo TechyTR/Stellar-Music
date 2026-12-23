@@ -113,8 +113,6 @@ Window {
         repeat: false
         onTriggered: {
             playerLoader.visible = true;
-            root.hide();
-            playerLoader.item.visible = true;
         }
     }
 
