@@ -115,7 +115,7 @@ Item {
                     RowLayout {
                         Layout.fillWidth: true
                         Text {
-                            text: "Çevrimdışı başlangıç paketi"
+                            text: I18n.t(root.language, "offlinePack")
                             color: "#EAF4ED"
                             font.pixelSize: 17
                             font.weight: Font.DemiBold
@@ -178,7 +178,7 @@ Item {
                     RowLayout {
                         Layout.fillWidth: true
                         Text {
-                            text: "Müzik tarzların"
+                            text: I18n.t(root.language, "musicGenres")
                             color: "#E5F1E8"
                             font.pixelSize: 12
                             font.weight: Font.DemiBold
@@ -233,7 +233,7 @@ Item {
                     RowLayout {
                         Layout.fillWidth: true
                         Text {
-                            text: "Paket büyüklüğü"
+                            text: I18n.t(root.language, "packageSize")
                             color: "#E5F1E8"
                             font.pixelSize: 12
                             font.weight: Font.DemiBold
@@ -258,7 +258,7 @@ Item {
                     Button {
                         Layout.fillWidth: true
                         Layout.preferredHeight: 46
-                        text: musicService.busy ? "Paket hazırlanıyor…" : "Tercihlerini kaydet ve otomatik indir"
+                        text: musicService.busy ? I18n.t(root.language, "preparing") : I18n.t(root.language, "saveDownload")
                         enabled: !musicService.busy && clientIdField.text.trim().length > 0 && root.selectedTags.length > 0
                         onClicked: {
                             musicService.setClientId(clientIdField.text);
