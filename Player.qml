@@ -412,4 +412,15 @@ Item {
         }
     }
 
+
+    Shortcut { sequence: "Space"; context: Qt.ApplicationShortcut; onActivated: musicService.togglePlayback() }
+    Shortcut { sequence: "Ctrl+Left"; context: Qt.ApplicationShortcut; onActivated: musicService.previousTrack() }
+    Shortcut { sequence: "Ctrl+Right"; context: Qt.ApplicationShortcut; onActivated: musicService.nextTrack() }
+    Shortcut { sequence: "Ctrl+1"; context: Qt.ApplicationShortcut; onActivated: dock.currentIndex = 0 }
+    Shortcut { sequence: "Ctrl+2"; context: Qt.ApplicationShortcut; onActivated: dock.currentIndex = 1 }
+    Shortcut { sequence: "Ctrl+3"; context: Qt.ApplicationShortcut; onActivated: dock.currentIndex = 2 }
+    Shortcut { sequence: "Ctrl+Up"; context: Qt.ApplicationShortcut; onActivated: musicService.setVolume(Math.min(1.0, musicService.volume + 0.05)) }
+    Shortcut { sequence: "Ctrl+Down"; context: Qt.ApplicationShortcut; onActivated: musicService.setVolume(Math.max(0.0, musicService.volume - 0.05)) }
+
+
 }
