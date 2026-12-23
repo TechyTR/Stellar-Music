@@ -7,6 +7,7 @@
 #include <QVariantList>
 #include <QVariantMap>
 #include <QList>
+#include <QStringList>
 
 class MusicLibraryService final : public QObject
 {
@@ -60,6 +61,9 @@ signals:
 private:
     void requestCatalog(const QString &query, const QStringList &tags,
                         bool preparePack, int limit);
+    void requestNextPackTag();
+    void handlePackTagFailure(const QString &message);
+    void buildPackDownloadQueue();
     void startNextDownload();
     void finishDownloadQueue();
     bool isDownloaded(const QString &trackId) const;
@@ -81,6 +85,9 @@ private:
     QVariantList m_searchResults;
     QVariantList m_offlineTracks;
     QList<QVariantMap> m_downloadQueue;
+    QVariantList m_packCandidates;
+    QStringList m_packTags;
+    int m_packTagIndex = 0;
     QVariantMap m_activeTrack;
 
     bool m_busy = false;
