@@ -245,16 +245,22 @@ Item {
     }
 
     Text {
+        id: customSticker
         z: 6
         visible: settingsPage.sticker !== "Yok"
         text: settingsPage.sticker
         color: settingsPage.accentColor
-        font.pixelSize: 30
-        anchors.right: parent.right
-        anchors.top: parent.top
-        anchors.rightMargin: 76
-        anchors.topMargin: 92
-        opacity: 0.88
+        font.pixelSize: 30 * settingsPage.stickerScale
+        x: Math.max(0, Math.min(root.width - width, root.width * settingsPage.stickerX))
+        y: Math.max(0, Math.min(root.height - height, root.height * settingsPage.stickerY))
+        opacity: 0.9
+        DragHandler {
+            target: customSticker
+            onTranslationChanged: {
+                settingsPage.stickerX = Math.max(0.0, Math.min(1.0, customSticker.x / Math.max(1, root.width)));
+                settingsPage.stickerY = Math.max(0.0, Math.min(1.0, customSticker.y / Math.max(1, root.height)));
+            }
+        }
     }
 
     GlassDock {
