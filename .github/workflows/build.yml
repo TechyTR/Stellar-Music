@@ -32,8 +32,7 @@ jobs:
             qml6-module-qtquick-layouts \
             qml6-module-qtquick-controls qml6-module-qt-labs-settings \
             qml6-module-qtmultimedia \
-            qml6-module-qtqml-workerscript \
-            qml6-module-qtquick-window
+            qml6-module-qtqml-workerscript
 
       - name: Configure
         run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
@@ -72,7 +71,7 @@ jobs:
           Priority: optional
           Architecture: ${ARCH}
           Maintainer: TechyTR
-          Depends: libqt6core6, libqt6gui6, libqt6qml6, libqt6quick6, libqt6quickcontrols2-6, libqt6network6, libqt6multimedia6, qt6-qpa-plugins, qt6-wayland, qml6-module-qtquick, qml6-module-qtquick-layouts, qml6-module-qtquick-controls, qml6-module-qt-labs-settings, qml6-module-qtmultimedia, qml6-module-qtqml-workerscript
+          Depends: libqt6core6, libqt6gui6, libqt6qml6, libqt6quick6, libqt6quickcontrols2-6, libqt6network6, libqt6multimedia6, qt6-qpa-plugins, qt6-wayland, qml6-module-qtquick, qml6-module-qtquick-layouts, qml6-module-qtquick-controls, qml6-module-qt-labs-settings, qml6-module-qtmultimedia, qml6-module-qtqml-workerscript, qml6-module-qtquick-window
           Description: Stellar Music desktop music player
            A Qt Quick music player with online discovery and an offline library.
           EOF
