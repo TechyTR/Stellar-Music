@@ -62,6 +62,11 @@ MusicLibraryService::MusicLibraryService(QObject *parent)
 
     QSettings settings;
     m_clientId = settings.value(QStringLiteral("music/jamendoClientId")).toString();
+    m_preferredTags = settings.value(QStringLiteral("music/preferredTags"),
+                                     QStringList{QStringLiteral("electronic"),
+                                                 QStringLiteral("ambient")}).toStringList();
+    if (m_preferredTags.isEmpty())
+        m_preferredTags = {QStringLiteral("electronic"), QStringLiteral("ambient")};
 
     m_libraryPath = QDir(QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation))
                         .filePath(QStringLiteral("OfflineLibrary"));
@@ -112,6 +117,30 @@ void MusicLibraryService::setClientId(const QString &value)
     emit clientIdChanged();
 }
 
+QStringList MusicLibraryService::preferredTags() const
+{
+    return m_preferredTags;
+}
+
+void MusicLibraryService::setPreferredTags(const QStringList &tags)
+{
+    QStringList cleaned;
+    for (const QString &tag : tags) {
+        const QString value = tag.trimmed().toLower();
+        if (!value.isEmpty() && !cleaned.contains(value))
+            cleaned.append(value);
+    }
+    if (cleaned.isEmpty())
+        return;
+    if (m_preferredTags == cleaned)
+        return;
+
+    m_preferredTags = cleaned;
+    QSettings settings;
+    settings.setValue(QStringLiteral("music/preferredTags"), m_preferredTags);
+    emit preferredTagsChanged();
+}
+
 void MusicLibraryService::setStatus(const QString &message)
 {
     if (m_status == message)
@@ -140,12 +169,8 @@ void MusicLibraryService::prepareOfflinePack(const QStringList &tags, int trackC
         return;
     }
 
-    m_packTags.clear();
-    for (const QString &tag : tags) {
-        const QString cleaned = tag.trimmed().toLower();
-        if (!cleaned.isEmpty() && !m_packTags.contains(cleaned))
-            m_packTags.append(cleaned);
-    }
+    setPreferredTags(tags);
+    m_packTags = m_preferredTags;
 
     if (m_packTags.isEmpty()) {
         setStatus(QStringLiteral("Önce en az bir müzik tarzı seç."));
