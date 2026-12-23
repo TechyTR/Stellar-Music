@@ -113,7 +113,7 @@ Window {
             Layout.fillHeight: true
             currentIndex: dock.currentIndex
 
-            DiscoverPage {}
+            MenuPage {}
             LibraryPage {}
             SettingsPage { id: settingsPage }
         }
