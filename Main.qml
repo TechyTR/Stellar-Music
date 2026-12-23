@@ -11,7 +11,21 @@ Window {
     height: 920
     minimumWidth: 1040
     minimumHeight: 720
-    color: "#070C0D"
+    color: settingsPage.themeName === "Basic" ? "#0B1015"
+         : settingsPage.themeName === "Frosted Glass (Beta)" ? "#10161B"
+         : settingsPage.themeName === "Liquid Glass (Beta)" ? "#0B1118"
+         : "#070C0D"
+    property bool pausedForBackground: false
+
+    onActiveChanged: {
+        if (!active && !settingsPage.backgroundPlayback && musicService.playing) {
+            musicService.togglePlayback();
+            pausedForBackground = true;
+        } else if (active && pausedForBackground) {
+            musicService.togglePlayback();
+            pausedForBackground = false;
+        }
+    }
     title: "Stellar Music — Aurora"
 
     Component.onCompleted: {
@@ -23,7 +37,7 @@ Window {
     TouchlightField {
         anchors.fill: parent
         z: 0
-        effectsEnabled: settingsPage.ambientLight
+        effectsEnabled: settingsPage.ambientLight && !settingsPage.optimizationMode
     }
 
     Rectangle {
@@ -131,7 +145,7 @@ Window {
         height: 64
         radius: 20
         color: "#B70C1515"
-        border.color: "#315E8270"
+        border.color: settingsPage.themeName === "Basic" ? settingsPage.accentColor : "#315E8270"
 
         RowLayout {
             anchors.fill: parent
@@ -177,8 +191,8 @@ Window {
                 onClicked: musicService.togglePlayback()
                 background: Rectangle {
                     radius: 21
-                    color: "#315B48"
-                    border.color: "#719D83"
+                    color: settingsPage.themeName === "Basic" ? settingsPage.accentColor : "#315B48"
+                    border.color: settingsPage.themeName === "Basic" ? settingsPage.accentColor : "#719D83"
                 }
                 contentItem: Text {
                     text: parent.text
@@ -211,6 +225,6 @@ Window {
         anchors.bottom: parent.bottom
         anchors.bottomMargin: 104
         z: 5
-        reducedMotion: settingsPage.reducedMotion
+        reducedMotion: settingsPage.reducedMotion || settingsPage.optimizationMode
     }
 }
