@@ -18,6 +18,22 @@ find_package(Qt6 6.6 REQUIRED COMPONENTS
 
 qt_standard_project_setup(REQUIRES 6.6)
 
+set_source_files_properties(components/TouchlightField.qml PROPERTIES
+    QT_RESOURCE_ALIAS TouchlightField.qml
+)
+set_source_files_properties(components/GlassDock.qml PROPERTIES
+    QT_RESOURCE_ALIAS GlassDock.qml
+)
+set_source_files_properties(pages/DiscoverPage.qml PROPERTIES
+    QT_RESOURCE_ALIAS DiscoverPage.qml
+)
+set_source_files_properties(pages/LibraryPage.qml PROPERTIES
+    QT_RESOURCE_ALIAS LibraryPage.qml
+)
+set_source_files_properties(pages/SettingsPage.qml PROPERTIES
+    QT_RESOURCE_ALIAS SettingsPage.qml
+)
+
 qt_add_executable(stellar-music
     src/main.cpp
 )
