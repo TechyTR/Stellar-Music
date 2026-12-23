@@ -1,12 +1,16 @@
 #include "MusicLibraryService.h"
 
+#include <QCoreApplication>
 #include <QDir>
+#include <QFile>
 #include <QFileInfo>
+#include <QIODevice>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QNetworkReply>
 #include <QNetworkRequest>
+#include <QRegularExpression>
 #include <QSaveFile>
 #include <QSettings>
 #include <QStandardPaths>
@@ -159,7 +163,7 @@ void MusicLibraryService::requestCatalog(const QString &query, const QStringList
 
     QNetworkRequest request(url);
     request.setHeader(QNetworkRequest::UserAgentHeader,
-                      QStringLiteral("StellarMusic/0.1 (open-source music discovery)"));
+                      QStringLiteral("StellarMusic/0.2 (open-source music discovery)"));
     QNetworkReply *reply = m_network.get(request);
 
     connect(reply, &QNetworkReply::finished, this, [this, reply]() {
@@ -252,6 +256,10 @@ void MusicLibraryService::downloadTrack(const QVariantMap &track)
         setStatus(QStringLiteral("Başka bir müzik işlemi devam ediyor."));
         return;
     }
+    if (m_clientId.trimmed().isEmpty()) {
+        setStatus(QStringLiteral("İndirme için Jamendo Client ID gerekli."));
+        return;
+    }
     if (!track.value(QStringLiteral("downloadAllowed")).toBool()) {
         setStatus(QStringLiteral("Bu parça için sanatçı indirmeye izin vermemiş."));
         return;
@@ -294,7 +302,7 @@ void MusicLibraryService::startNextDownload()
     request.setAttribute(QNetworkRequest::RedirectPolicyAttribute,
                          QNetworkRequest::NoLessSafeRedirectPolicy);
     request.setHeader(QNetworkRequest::UserAgentHeader,
-                      QStringLiteral("StellarMusic/0.1 (open-source music discovery)"));
+                      QStringLiteral("StellarMusic/0.2 (open-source music discovery)"));
 
     setStatus(QStringLiteral("İndiriliyor: %1 — %2")
                   .arg(m_activeTrack.value(QStringLiteral("artist")).toString(),
@@ -421,16 +429,24 @@ void MusicLibraryService::refreshOfflineLibrary()
 void MusicLibraryService::playTrack(const QVariantMap &track)
 {
     const QString path = track.value(QStringLiteral("filePath")).toString();
-    if (path.isEmpty() || !QFileInfo::exists(path)) {
-        setStatus(QStringLiteral("Bu parça cihazda kayıtlı değil."));
-        return;
+    QUrl source;
+
+    if (!path.isEmpty() && QFileInfo::exists(path)) {
+        source = QUrl::fromLocalFile(path);
+    } else {
+        const QString streamUrl = track.value(QStringLiteral("streamUrl")).toString();
+        if (streamUrl.isEmpty()) {
+            setStatus(QStringLiteral("Bu parçanın dinlenebilir bir kaynağı yok."));
+            return;
+        }
+        source = QUrl(streamUrl);
     }
 
     m_currentTitle = track.value(QStringLiteral("title")).toString();
     m_currentArtist = track.value(QStringLiteral("artist")).toString();
     emit currentTrackChanged();
 
-    m_player.setSource(QUrl::fromLocalFile(path));
+    m_player.setSource(source);
     m_player.play();
     setStatus(QStringLiteral("Çalınıyor: %1").arg(m_currentTitle));
 }
