@@ -3,6 +3,8 @@
 #include <QCoreApplication>
 #include <QGuiApplication>
 #include <QIcon>
+#include <QFont>
+#include <QLinearGradient>
 #include <QPainter>
 #include <QPixmap>
 #include <QDir>
