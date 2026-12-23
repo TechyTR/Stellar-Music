@@ -26,8 +26,8 @@ set_source_files_properties(components/TouchlightField.qml PROPERTIES
 set_source_files_properties(components/GlassDock.qml PROPERTIES
     QT_RESOURCE_ALIAS GlassDock.qml
 )
-set_source_files_properties(pages/DiscoverPage.qml PROPERTIES
-    QT_RESOURCE_ALIAS DiscoverPage.qml
+set_source_files_properties(pages/MenuPage.qml PROPERTIES
+    QT_RESOURCE_ALIAS MenuPage.qml
 )
 set_source_files_properties(pages/LibraryPage.qml PROPERTIES
     QT_RESOURCE_ALIAS LibraryPage.qml
@@ -50,7 +50,7 @@ qt_add_qml_module(stellar-music
         Main.qml
         components/TouchlightField.qml
         components/GlassDock.qml
-        pages/DiscoverPage.qml
+        pages/MenuPage.qml
         pages/LibraryPage.qml
         pages/SettingsPage.qml
 )
