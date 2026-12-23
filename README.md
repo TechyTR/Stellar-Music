@@ -21,6 +21,10 @@ This repository is intentionally separate from the previous Stellar Center music
 - Balance the starter selection across each chosen genre and avoid repeatedly selecting the same artist where the catalogue supports it.
 - Cache album artwork locally so saved tracks retain their covers offline.
 - Play saved files without an internet connection.
+- Automatically continue to the next track when a playlist track ends.
+- Shuffle the active playback queue without immediately repeating the current track.
+- Adjust playback volume from the mini player; the selected level persists between launches.
+- Search the offline archive by track, artist or album, and sort it by artist or title.
 - Save the catalogue manifest and media files to the guest user's persistent application-data directory.
 - Persist the preferred genres between application launches.
 - Limit a starter-pack operation to 512 MB and each individual audio file to 80 MB.
