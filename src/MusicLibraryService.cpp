@@ -12,6 +12,7 @@
 #include <QNetworkReply>
 #include <QNetworkRequest>
 #include <QRegularExpression>
+#include <QRandomGenerator>
 #include <QSaveFile>
 #include <QSettings>
 #include <QStandardPaths>
@@ -86,8 +87,13 @@ MusicLibraryService::MusicLibraryService(QObject *parent)
     });
     connect(&m_player, &QMediaPlayer::mediaStatusChanged, this,
             [this](QMediaPlayer::MediaStatus status) {
-        if (status == QMediaPlayer::EndOfMedia && m_loopEnabled)
+        if (status != QMediaPlayer::EndOfMedia)
+            return;
+        if (m_loopEnabled) {
             m_player.setPosition(0);
+        } else if (m_playbackQueue.size() > 1) {
+            nextTrack();
+        }
     });
 
     connect(&m_player, &QMediaPlayer::errorOccurred, this,
@@ -115,6 +121,7 @@ bool MusicLibraryService::playing() const
 qint64 MusicLibraryService::position() const { return m_player.position(); }
 qint64 MusicLibraryService::duration() const { return m_player.duration(); }
 bool MusicLibraryService::loopEnabled() const { return m_loopEnabled; }
+bool MusicLibraryService::shuffleEnabled() const { return m_shuffleEnabled; }
 bool MusicLibraryService::busy() const { return m_busy; }
 int MusicLibraryService::downloadedCount() const { return m_downloadedCount; }
 int MusicLibraryService::downloadTarget() const { return m_downloadTarget; }
@@ -821,7 +828,17 @@ void MusicLibraryService::nextTrack()
 {
     if (m_playbackQueue.isEmpty())
         return;
-    const int next = m_currentTrackIndex < 0 ? 0 : (m_currentTrackIndex + 1) % m_playbackQueue.size();
+    const int count = static_cast<int>(m_playbackQueue.size());
+    int next = m_currentTrackIndex < 0 ? 0 : (m_currentTrackIndex + 1) % count;
+    if (m_shuffleEnabled && count > 1) {
+        if (m_currentTrackIndex >= 0 && m_currentTrackIndex < count) {
+            next = QRandomGenerator::global()->bounded(count - 1);
+            if (next >= m_currentTrackIndex)
+                ++next;
+        } else {
+            next = QRandomGenerator::global()->bounded(count);
+        }
+    }
     playTrack(m_playbackQueue.at(next).toMap());
 }
 
@@ -839,4 +856,10 @@ void MusicLibraryService::toggleLoop()
     m_loopEnabled = !m_loopEnabled;
     m_player.setLoops(m_loopEnabled ? QMediaPlayer::Infinite : QMediaPlayer::Once);
     emit loopEnabledChanged();
+}
+
+void MusicLibraryService::toggleShuffle()
+{
+    m_shuffleEnabled = !m_shuffleEnabled;
+    emit shuffleEnabledChanged();
 }
