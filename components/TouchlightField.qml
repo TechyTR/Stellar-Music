@@ -9,18 +9,19 @@ Item {
     property real rippleProgress: -1.0
     property real animationTime: 0.0
     property bool pointerInside: false
+    property bool effectsEnabled: true
 
     ShaderEffect {
         anchors.fill: parent
 
         property vector2d resolution: Qt.vector2d(Math.max(width, 1), Math.max(height, 1))
         property vector2d pointerPosition: Qt.vector2d(root.pointerPosition.x, root.pointerPosition.y)
-        property real pointerStrength: root.pointerStrength
+        property real pointerStrength: root.effectsEnabled ? root.pointerStrength : 0.0
         property vector2d rippleOrigin: Qt.vector2d(root.rippleOrigin.x, root.rippleOrigin.y)
-        property real rippleProgress: root.rippleProgress
+        property real rippleProgress: root.effectsEnabled ? root.rippleProgress : -1.0
         property real time: root.animationTime
 
-        fragmentShader: "qrc:/qt/qml/StellarMusic/shaders/touchlight.frag.qsb"
+        fragmentShader: "qrc:/qt/qml/StellarMusic/shaders/shaders/touchlight.frag.qsb"
     }
 
     Timer {
@@ -30,6 +31,13 @@ Item {
 
         onTriggered: {
             root.animationTime += 0.016;
+
+            if (!root.effectsEnabled) {
+                root.pointerStrength = 0.0;
+                root.pointerInside = false;
+                root.rippleProgress = -1.0;
+                return;
+            }
 
             if (root.pointerInside) {
                 root.pointerStrength = Math.min(1.0, root.pointerStrength + 0.12);
@@ -54,6 +62,8 @@ Item {
         cursorShape: Qt.ArrowCursor
 
         onEntered: {
+            if (!root.effectsEnabled)
+                return;
             root.pointerInside = true;
             root.pointerStrength = 0.65;
         }
@@ -63,12 +73,16 @@ Item {
         }
 
         onPositionChanged: function(mouse) {
+            if (!root.effectsEnabled)
+                return;
             root.pointerPosition = Qt.point(mouse.x, mouse.y);
             root.pointerInside = true;
             root.pointerStrength = 1.0;
         }
 
         onClicked: function(mouse) {
+            if (!root.effectsEnabled)
+                return;
             root.rippleOrigin = Qt.point(mouse.x, mouse.y);
             root.rippleProgress = 0.0;
             root.pointerPosition = Qt.point(mouse.x, mouse.y);
