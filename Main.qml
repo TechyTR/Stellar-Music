@@ -15,7 +15,8 @@ Window {
     title: "Stellar Music — Aurora"
 
     Component.onCompleted: {
-        if (musicService.clientId.trim().length === 0)
+        if (musicService.clientId.trim().length === 0
+            && musicService.offlineTracks.length === 0)
             dock.currentIndex = 2;
     }
 
