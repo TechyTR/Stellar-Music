@@ -169,13 +169,20 @@ void MusicLibraryService::prepareOfflinePack(const QStringList &tags, int trackC
         return;
     }
 
-    setPreferredTags(tags);
-    m_packTags = m_preferredTags;
+    QStringList selectedTags;
+    for (const QString &tag : tags) {
+        const QString cleaned = tag.trimmed().toLower();
+        if (!cleaned.isEmpty() && !selectedTags.contains(cleaned))
+            selectedTags.append(cleaned);
+    }
 
-    if (m_packTags.isEmpty()) {
+    if (selectedTags.isEmpty()) {
         setStatus(QStringLiteral("Önce en az bir müzik tarzı seç."));
         return;
     }
+
+    setPreferredTags(selectedTags);
+    m_packTags = selectedTags;
     if (m_clientId.trimmed().isEmpty()) {
         setStatus(QStringLiteral("Jamendo Client ID gerekli. Ayarlar bölümüne ekleyebilirsin."));
         return;
@@ -258,6 +265,9 @@ void MusicLibraryService::requestCatalog(const QString &query, const QStringList
         parameters.addQueryItem(QStringLiteral("search"), query.trimmed());
     if (!tags.isEmpty())
         parameters.addQueryItem(QStringLiteral("fuzzytags"), tags.join(QLatin1Char(' ')));
+    if (preparePack) {
+        parameters.addQueryItem(QStringLiteral("groupby"), QStringLiteral("artist_id"));
+    }
 
     url.setQuery(parameters);
 
