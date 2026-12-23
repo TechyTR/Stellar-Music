@@ -123,12 +123,16 @@ Item {
             currentIndex: dock.currentIndex
 
             Loader {
-                active: dock.currentIndex === 0 || item !== null
+                property bool wasLoaded: false
+                active: dock.currentIndex === 0 || wasLoaded
+                onLoaded: wasLoaded = true
                 asynchronous: true
                 sourceComponent: Component { MenuPage { language: sharedState.language } }
             }
             Loader {
-                active: dock.currentIndex === 1 || item !== null
+                property bool wasLoaded: false
+                active: dock.currentIndex === 1 || wasLoaded
+                onLoaded: wasLoaded = true
                 asynchronous: true
                 sourceComponent: Component { LibraryPage { language: sharedState.language } }
             }
