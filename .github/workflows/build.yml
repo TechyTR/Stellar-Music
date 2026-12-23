@@ -29,7 +29,7 @@ jobs:
             qt6-tools-dev qt6-tools-dev-tools \
             qml6-module-qtquick \
             qml6-module-qtquick-layouts \
-            qml6-module-qtquick-controls
+            qml6-module-qtquick-controls qml6-module-qt-labs-settings
 
       - name: Configure
         run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
@@ -47,12 +47,12 @@ jobs:
           exec "$APP_DIR/usr/bin/stellar-music" "$@"
           EOF
           chmod +x AppDir/run.sh
-          tar -czf Stellar-Music-1.0.0-linux-x86_64.tar.gz -C AppDir .
+          tar -czf Stellar-Music-1.1.0-linux-x86_64.tar.gz -C AppDir .
 
       - name: Upload Linux package
         uses: actions/upload-artifact@v4
         with:
-          name: Stellar-Music-1.0.0-linux-x86_64
-          path: Stellar-Music-1.0.0-linux-x86_64.tar.gz
+          name: Stellar-Music-1.1.0-linux-x86_64
+          path: Stellar-Music-1.1.0-linux-x86_64.tar.gz
           if-no-files-found: error
           retention-days: 30
