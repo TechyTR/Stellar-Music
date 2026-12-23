@@ -22,6 +22,7 @@ class MusicLibraryService final : public QObject
     Q_PROPERTY(QString currentTitle READ currentTitle NOTIFY currentTrackChanged)
     Q_PROPERTY(QString currentArtist READ currentArtist NOTIFY currentTrackChanged)
     Q_PROPERTY(bool playing READ playing NOTIFY playingChanged)
+    Q_PROPERTY(qreal volume READ volume WRITE setVolume NOTIFY volumeChanged)
     Q_PROPERTY(qint64 position READ position NOTIFY positionChanged)
     Q_PROPERTY(qint64 duration READ duration NOTIFY durationChanged)
     Q_PROPERTY(bool loopEnabled READ loopEnabled NOTIFY loopEnabledChanged)
@@ -44,6 +45,8 @@ public:
     QString currentTitle() const;
     QString currentArtist() const;
     bool playing() const;
+    qreal volume() const;
+    void setVolume(qreal value);
     qint64 position() const;
     qint64 duration() const;
     bool loopEnabled() const;
@@ -73,6 +76,7 @@ signals:
     void offlineTracksChanged();
     void currentTrackChanged();
     void playingChanged();
+    void volumeChanged();
     void positionChanged();
     void durationChanged();
     void loopEnabledChanged();
@@ -117,6 +121,7 @@ private:
     int m_currentTrackIndex = -1;
     bool m_loopEnabled = false;
     bool m_shuffleEnabled = false;
+    qreal m_volume = 0.72;
 
     bool m_busy = false;
     bool m_preparingPack = false;
