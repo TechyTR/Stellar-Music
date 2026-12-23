@@ -4,8 +4,7 @@ import Qt.labs.settings
 QtObject {
     id: root
 
-    Settings {
-        id: stored
+    property Settings stored: Settings {
         category: "StellarMusic"
         property string themeName: "Stellar Aurora"
         property string accentColor: "#70C99B"
