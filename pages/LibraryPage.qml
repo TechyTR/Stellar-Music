@@ -199,7 +199,7 @@ Item {
                                         text: "▶"
                                         Layout.preferredWidth: 36
                                         Layout.preferredHeight: 29
-                                        onClicked: musicService.playTrack(modelData)
+                                        onClicked: musicService.playTrackFromList(modelData, musicService.searchResults)
                                         background: Rectangle { radius: 8; color: "#263E36" }
                                         contentItem: Text {
                                             text: parent.text
@@ -336,7 +336,7 @@ Item {
                                     text: "▶"
                                     Layout.preferredWidth: 36
                                     Layout.preferredHeight: 32
-                                    onClicked: musicService.playTrack(modelData)
+                                    onClicked: musicService.playTrackFromList(modelData, musicService.offlineTracks)
                                     background: Rectangle { radius: 8; color: "#315B48" }
                                     contentItem: Text {
                                         text: parent.text
