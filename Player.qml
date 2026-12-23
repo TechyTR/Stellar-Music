@@ -65,7 +65,7 @@ Item {
                 }
                 Text {
                     anchors.centerIn: parent
-                    text: "✳"
+                    text: settingsPage.iconStyle === "Orbit" ? "◉" : settingsPage.iconStyle === "Comet" ? "☄" : settingsPage.iconStyle === "Wave" ? "≋" : "✳"
                     color: "#F0FFF5"
                     font.pixelSize: 22
                 }
@@ -244,6 +244,19 @@ Item {
         }
     }
 
+    Text {
+        z: 6
+        visible: settingsPage.sticker !== "Yok"
+        text: settingsPage.sticker
+        color: settingsPage.accentColor
+        font.pixelSize: 30
+        anchors.right: parent.right
+        anchors.top: parent.top
+        anchors.rightMargin: 76
+        anchors.topMargin: 92
+        opacity: 0.88
+    }
+
     GlassDock {
         id: dock
         anchors.horizontalCenter: parent.horizontalCenter
@@ -259,7 +272,7 @@ Item {
         modality: Qt.NonModal
         transientParent: null
         width: 430
-        height: expanded ? 142 : 70
+        height: settingsPage.nowBarStyle === "Kompakt" ? 58 : expanded ? 142 : 70
         x: Screen.width / 2 - width / 2
         y: 14
         color: "transparent"
@@ -271,9 +284,10 @@ Item {
         Rectangle {
             anchors.fill: parent
             radius: 22
-            color: "#F0182425"
-            border.color: "#527A8C78"
+            color: settingsPage.nowBarStyle === "Samsung Now Bar" ? "#F015201C" : settingsPage.nowBarStyle === "Xiaomi Island" ? "#F0101014" : settingsPage.nowBarStyle === "Dynamic Island" ? "#F008080A" : "#F0182425"
+            border.color: settingsPage.nowBarStyle === "Dynamic Island" ? "#554A4A4A" : "#527A8C78"
             border.width: 1
+            radius: settingsPage.nowBarStyle === "Dynamic Island" ? 34 : settingsPage.nowBarStyle === "Kompakt" ? 16 : 22
 
             Column {
                 anchors.fill: parent
