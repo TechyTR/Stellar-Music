@@ -124,7 +124,7 @@ Item {
                         delegate: Rectangle {
                             required property var modelData
                             width: searchList.width
-                            height: 76
+                            height: 86
                             radius: 12
                             color: "#71192320"
                             border.color: "#203C483B"
@@ -136,15 +136,28 @@ Item {
                                 spacing: 9
 
                                 Rectangle {
-                                    Layout.preferredWidth: 45
-                                    Layout.preferredHeight: 45
-                                    radius: 9
+                                    Layout.preferredWidth: 54
+                                    Layout.preferredHeight: 54
+                                    radius: 10
+                                    clip: true
                                     color: "#315A4B"
+
+                                    Image {
+                                        id: searchCover
+                                        anchors.fill: parent
+                                        source: modelData.coverSource
+                                        asynchronous: true
+                                        cache: true
+                                        fillMode: Image.PreserveAspectCrop
+                                        visible: status === Image.Ready
+                                    }
+
                                     Text {
                                         anchors.centerIn: parent
                                         text: "♫"
                                         color: "#D6F0DE"
                                         font.pixelSize: 19
+                                        visible: searchCover.status !== Image.Ready
                                     }
                                 }
 
@@ -167,9 +180,16 @@ Item {
                                         elide: Text.ElideRight
                                     }
                                     Text {
-                                        text: modelData.downloadAllowed ? "İndirmeye izin veriliyor" : "Yalnızca çevrimiçi dinleme"
-                                        color: modelData.downloadAllowed ? "#8DC59F" : "#B59B77"
+                                        Layout.fillWidth: true
+                                        text: modelData.downloaded
+                                              ? "Çevrimdışı hazır  ·  " + modelData.licenseLabel
+                                              : modelData.downloadAllowed
+                                                ? "İndirilebilir  ·  " + modelData.licenseLabel
+                                                : "İndirme kapalı  ·  " + modelData.licenseLabel
+                                        color: modelData.downloaded ? "#9BC9AE"
+                                              : modelData.downloadAllowed ? "#8DC59F" : "#B59B77"
                                         font.pixelSize: 8
+                                        elide: Text.ElideRight
                                     }
                                 }
 
@@ -257,7 +277,7 @@ Item {
                         delegate: Rectangle {
                             required property var modelData
                             width: offlineList.width
-                            height: 58
+                            height: 68
                             radius: 11
                             color: "#71192320"
                             border.color: "#203C483B"
@@ -266,6 +286,31 @@ Item {
                                 anchors.fill: parent
                                 anchors.leftMargin: 11
                                 anchors.rightMargin: 11
+                                spacing: 10
+
+                                Rectangle {
+                                    Layout.preferredWidth: 44
+                                    Layout.preferredHeight: 44
+                                    radius: 9
+                                    clip: true
+                                    color: "#315A4B"
+                                    Image {
+                                        id: offlineCover
+                                        anchors.fill: parent
+                                        source: modelData.coverSource
+                                        asynchronous: true
+                                        cache: true
+                                        fillMode: Image.PreserveAspectCrop
+                                        visible: status === Image.Ready
+                                    }
+                                    Text {
+                                        anchors.centerIn: parent
+                                        text: "♫"
+                                        color: "#D6F0DE"
+                                        font.pixelSize: 18
+                                        visible: offlineCover.status !== Image.Ready
+                                    }
+                                }
 
                                 ColumnLayout {
                                     Layout.fillWidth: true
@@ -279,7 +324,8 @@ Item {
                                         elide: Text.ElideRight
                                     }
                                     Text {
-                                        text: modelData.artist
+                                        Layout.fillWidth: true
+                                        text: modelData.artist + "  ·  " + modelData.licenseLabel
                                         color: "#82998D"
                                         font.pixelSize: 9
                                         elide: Text.ElideRight
