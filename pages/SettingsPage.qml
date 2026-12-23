@@ -7,7 +7,9 @@ Item {
 
     property bool ambientLight: true
     property bool reducedMotion: false
-    property var selectedTags: ["electronic", "ambient"]
+    property var selectedTags: musicService.preferredTags
+
+    onSelectedTagsChanged: musicService.setPreferredTags(selectedTags)
 
     function toggleTag(tag) {
         var next = selectedTags.slice();
@@ -80,11 +82,26 @@ Item {
                         wrapMode: Text.WordWrap
                     }
 
-                    Text {
-                        text: "JAMENDO DEVELOPER CLIENT ID"
-                        color: "#8FB69C"
-                        font.pixelSize: 9
-                        font.letterSpacing: 1.3
+                    RowLayout {
+                        Layout.fillWidth: true
+                        Text {
+                            text: "JAMENDO DEVELOPER CLIENT ID"
+                            color: "#8FB69C"
+                            font.pixelSize: 9
+                            font.letterSpacing: 1.3
+                        }
+                        Item { Layout.fillWidth: true }
+                        Text {
+                            text: "ID AL  ↗"
+                            color: "#A6D5B7"
+                            font.pixelSize: 9
+                            font.weight: Font.DemiBold
+                            MouseArea {
+                                anchors.fill: parent
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: Qt.openUrlExternally("https://devportal.jamendo.com/")
+                            }
+                        }
                     }
 
                     TextField {
@@ -186,7 +203,7 @@ Item {
                     Button {
                         Layout.fillWidth: true
                         Layout.preferredHeight: 46
-                        text: musicService.busy ? "Paket hazırlanıyor…" : "Çevrimdışı müzik paketini hazırla"
+                        text: musicService.busy ? "Paket hazırlanıyor…" : "Tercihlerini kaydet ve otomatik indir"
                         enabled: !musicService.busy && clientIdField.text.trim().length > 0 && root.selectedTags.length > 0
                         onClicked: {
                             musicService.setClientId(clientIdField.text);
