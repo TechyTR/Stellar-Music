@@ -30,7 +30,7 @@ Window {
     VideoOutput {
         id: bootVideoOutput
         anchors.fill: parent
-        visible: !root.splashFinished
+        visible: !root.canEnter
         fillMode: VideoOutput.PreserveAspectCrop
     }
 
@@ -119,7 +119,5 @@ Window {
 
     Component.onCompleted: {
         bootVideo.play();
-        if (!bootVideo.hasVideo)
-            bootVideo.pause();
     }
 }
