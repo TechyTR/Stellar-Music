@@ -78,6 +78,17 @@ MusicLibraryService::MusicLibraryService(QObject *parent)
     connect(&m_player, &QMediaPlayer::playbackStateChanged, this, [this]() {
         emit playingChanged();
     });
+    connect(&m_player, &QMediaPlayer::positionChanged, this, [this](qint64) {
+        emit positionChanged();
+    });
+    connect(&m_player, &QMediaPlayer::durationChanged, this, [this](qint64) {
+        emit durationChanged();
+    });
+    connect(&m_player, &QMediaPlayer::mediaStatusChanged, this,
+            [this](QMediaPlayer::MediaStatus status) {
+        if (status == QMediaPlayer::EndOfMedia && m_loopEnabled)
+            m_player.setPosition(0);
+    });
 
     connect(&m_player, &QMediaPlayer::errorOccurred, this,
             [this](QMediaPlayer::Error, const QString &errorString) {
@@ -101,6 +112,9 @@ bool MusicLibraryService::playing() const
 {
     return m_player.playbackState() == QMediaPlayer::PlayingState;
 }
+qint64 MusicLibraryService::position() const { return m_player.position(); }
+qint64 MusicLibraryService::duration() const { return m_player.duration(); }
+bool MusicLibraryService::loopEnabled() const { return m_loopEnabled; }
 bool MusicLibraryService::busy() const { return m_busy; }
 int MusicLibraryService::downloadedCount() const { return m_downloadedCount; }
 int MusicLibraryService::downloadTarget() const { return m_downloadTarget; }
@@ -751,6 +765,18 @@ void MusicLibraryService::playTrack(const QVariantMap &track)
         source = QUrl(streamUrl);
     }
 
+    const QString trackId = track.value(QStringLiteral("id")).toString();
+    const QString trackPath = track.value(QStringLiteral("filePath")).toString();
+    m_currentTrackIndex = -1;
+    for (qsizetype i = 0; i < m_offlineTracks.size(); ++i) {
+        const QVariantMap candidate = m_offlineTracks.at(i).toMap();
+        if ((!trackId.isEmpty() && candidate.value(QStringLiteral("id")).toString() == trackId)
+            || (!trackPath.isEmpty() && candidate.value(QStringLiteral("filePath")).toString() == trackPath)) {
+            m_currentTrackIndex = static_cast<int>(i);
+            break;
+        }
+    }
+    m_activeTrack = track;
     m_currentTitle = track.value(QStringLiteral("title")).toString();
     m_currentArtist = track.value(QStringLiteral("artist")).toString();
     emit currentTrackChanged();
@@ -766,4 +792,34 @@ void MusicLibraryService::togglePlayback()
         m_player.pause();
     else if (!m_player.source().isEmpty())
         m_player.play();
+}
+
+void MusicLibraryService::seekTo(qint64 position)
+{
+    if (m_player.duration() > 0)
+        m_player.setPosition(qBound<qint64>(0, position, m_player.duration()));
+}
+
+void MusicLibraryService::nextTrack()
+{
+    if (m_offlineTracks.isEmpty())
+        return;
+    const int next = m_currentTrackIndex < 0 ? 0 : (m_currentTrackIndex + 1) % m_offlineTracks.size();
+    playTrack(m_offlineTracks.at(next).toMap());
+}
+
+void MusicLibraryService::previousTrack()
+{
+    if (m_offlineTracks.isEmpty())
+        return;
+    const int previous = m_currentTrackIndex < 0
+        ? 0 : (m_currentTrackIndex + m_offlineTracks.size() - 1) % m_offlineTracks.size();
+    playTrack(m_offlineTracks.at(previous).toMap());
+}
+
+void MusicLibraryService::toggleLoop()
+{
+    m_loopEnabled = !m_loopEnabled;
+    m_player.setLoops(m_loopEnabled ? QMediaPlayer::Infinite : QMediaPlayer::Once);
+    emit loopEnabledChanged();
 }
