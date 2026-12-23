@@ -14,15 +14,6 @@ Item {
          : "#070C0D"
     property bool pausedForBackground: false
 
-    onActiveChanged: {
-        if (!active && !settingsPage.backgroundPlayback && musicService.playing) {
-            musicService.togglePlayback();
-            pausedForBackground = true;
-        } else if (active && pausedForBackground) {
-            musicService.togglePlayback();
-            pausedForBackground = false;
-        }
-    }
 
     Component.onCompleted: {
         if (musicService.clientId.trim().length === 0
