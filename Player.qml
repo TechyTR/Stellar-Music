@@ -212,6 +212,22 @@ Item {
                 }
             }
 
+            Text {
+                text: "♪"
+                color: "#9AB1A3"
+                font.pixelSize: 16
+                verticalAlignment: Text.AlignVCenter
+            }
+
+            Slider {
+                Layout.preferredWidth: 112
+                Layout.preferredHeight: 34
+                from: 0
+                to: 1
+                value: musicService.volume
+                onMoved: musicService.setVolume(value)
+            }
+
             Rectangle {
                 Layout.preferredWidth: 1
                 Layout.preferredHeight: 28
