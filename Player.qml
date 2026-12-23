@@ -3,15 +3,20 @@ import QtQuick.Layouts
 import QtQuick.Controls
 import QtQuick.Window
 import StellarMusic 1.0
+import "i18n.js" as I18n
 
 Item {
     id: root
 
+    AppState { id: sharedState }
+    LayoutMirroring.enabled: sharedState.language === "ar"
+    LayoutMirroring.childrenInherit: true
+
     Rectangle {
         anchors.fill: parent
-        color: settingsPage.themeName === "Basic" ? "#0B1015"
-         : settingsPage.themeName === "Frosted Glass (Beta)" ? "#10161B"
-         : settingsPage.themeName === "Liquid Glass (Beta)" ? "#0B1118"
+        color: sharedState.themeName === "Basic" ? "#0B1015"
+         : sharedState.themeName === "Frosted Glass (Beta)" ? "#10161B"
+         : sharedState.themeName === "Liquid Glass (Beta)" ? "#0B1118"
          : "#070C0D"
     }
 
@@ -27,7 +32,7 @@ Item {
     TouchlightField {
         anchors.fill: parent
         z: 0
-        effectsEnabled: settingsPage.ambientLight && !settingsPage.optimizationMode
+        effectsEnabled: sharedState.ambientLight && !sharedState.optimizationMode
     }
 
     Rectangle {
@@ -65,7 +70,7 @@ Item {
                 }
                 Text {
                     anchors.centerIn: parent
-                    text: settingsPage.iconStyle === "Orbit" ? "◉" : settingsPage.iconStyle === "Comet" ? "☄" : settingsPage.iconStyle === "Wave" ? "≋" : "✳"
+                    text: sharedState.iconStyle === "Orbit" ? "◉" : sharedState.iconStyle === "Comet" ? "☄" : sharedState.iconStyle === "Wave" ? "≋" : "✳"
                     color: "#F0FFF5"
                     font.pixelSize: 22
                 }
@@ -117,9 +122,21 @@ Item {
             Layout.fillHeight: true
             currentIndex: dock.currentIndex
 
-            MenuPage {}
-            LibraryPage {}
-            SettingsPage { id: settingsPage }
+            Loader {
+                active: dock.currentIndex === 0 || item !== null
+                asynchronous: true
+                sourceComponent: Component { MenuPage { language: sharedState.language } }
+            }
+            Loader {
+                active: dock.currentIndex === 1 || item !== null
+                asynchronous: true
+                sourceComponent: Component { LibraryPage { language: sharedState.language } }
+            }
+            Loader {
+                active: dock.currentIndex === 2 || item !== null
+                asynchronous: true
+                sourceComponent: Component { SettingsPage { appState: sharedState } }
+            }
         }
     }
 
@@ -135,7 +152,7 @@ Item {
         height: 64
         radius: 20
         color: "#B70C1515"
-        border.color: settingsPage.themeName === "Basic" ? settingsPage.accentColor : "#315E8270"
+        border.color: sharedState.themeName === "Basic" ? sharedState.accentColor : "#315E8270"
 
         RowLayout {
             anchors.fill: parent
@@ -160,14 +177,14 @@ Item {
                 Layout.fillWidth: true
                 spacing: 3
                 Text {
-                    text: musicService.currentTitle.length > 0 ? musicService.currentTitle : "Henüz bir parça çalmıyor"
+                    text: musicService.currentTitle.length > 0 ? musicService.currentTitle : I18n.t(sharedState.language, "nowPlayingEmpty")
                     color: "#EBF6EE"
                     font.pixelSize: 12
                     font.weight: Font.DemiBold
                     elide: Text.ElideRight
                 }
                 Text {
-                    text: musicService.currentArtist.length > 0 ? musicService.currentArtist : "Kütüphanenden bir parça seç"
+                    text: musicService.currentArtist.length > 0 ? musicService.currentArtist : I18n.t(sharedState.language, "chooseTrack")
                     color: "#81998D"
                     font.pixelSize: 10
                     elide: Text.ElideRight
@@ -200,8 +217,8 @@ Item {
                 onClicked: musicService.togglePlayback()
                 background: Rectangle {
                     radius: 21
-                    color: settingsPage.themeName === "Basic" ? settingsPage.accentColor : "#315B48"
-                    border.color: settingsPage.themeName === "Basic" ? settingsPage.accentColor : "#719D83"
+                    color: sharedState.themeName === "Basic" ? sharedState.accentColor : "#315B48"
+                    border.color: sharedState.themeName === "Basic" ? sharedState.accentColor : "#719D83"
                 }
                 contentItem: Text {
                     text: parent.text
@@ -247,12 +264,12 @@ Item {
     Text {
         id: customSticker
         z: 6
-        visible: settingsPage.sticker !== "Yok"
-        text: settingsPage.sticker
-        color: settingsPage.accentColor
-        font.pixelSize: 30 * settingsPage.stickerScale
-        x: Math.max(0, Math.min(root.width - width, root.width * settingsPage.stickerX))
-        y: Math.max(0, Math.min(root.height - height, root.height * settingsPage.stickerY))
+        visible: sharedState.sticker !== "Yok"
+        text: sharedState.sticker
+        color: sharedState.accentColor
+        font.pixelSize: 30 * sharedState.stickerScale
+        x: Math.max(0, Math.min(root.width - width, root.width * sharedState.stickerX))
+        y: Math.max(0, Math.min(root.height - height, root.height * sharedState.stickerY))
         opacity: 0.9
         property real dragStartX: 0
         property real dragStartY: 0
@@ -265,8 +282,8 @@ Item {
                 }
             }
             onTranslationChanged: {
-                settingsPage.stickerX = Math.max(0.0, Math.min(1.0, (customSticker.dragStartX + translation.x) / Math.max(1, root.width)));
-                settingsPage.stickerY = Math.max(0.0, Math.min(1.0, (customSticker.dragStartY + translation.y) / Math.max(1, root.height)));
+                sharedState.stickerX = Math.max(0.0, Math.min(1.0, (customSticker.dragStartX + translation.x) / Math.max(1, root.width)));
+                sharedState.stickerY = Math.max(0.0, Math.min(1.0, (customSticker.dragStartY + translation.y) / Math.max(1, root.height)));
             }
         }
     }
@@ -277,7 +294,8 @@ Item {
         anchors.bottom: parent.bottom
         anchors.bottomMargin: 104
         z: 5
-        reducedMotion: settingsPage.reducedMotion || settingsPage.optimizationMode
+        reducedMotion: sharedState.reducedMotion || sharedState.optimizationMode
+        language: sharedState.language
     }
 
     Window {
@@ -285,8 +303,8 @@ Item {
         flags: Qt.Tool | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint
         modality: Qt.NonModal
         transientParent: null
-        width: settingsPage.nowBarStyle === "Dynamic Island" ? 360 : settingsPage.nowBarStyle === "Xiaomi Island" ? 390 : 430
-        height: settingsPage.nowBarStyle === "Kompakt" ? 58 : expanded ? 142 : 70
+        width: sharedState.nowBarStyle === "Dynamic Island" ? 360 : sharedState.nowBarStyle === "Xiaomi Island" ? 390 : 430
+        height: sharedState.nowBarStyle === "Kompakt" ? 58 : expanded ? 142 : 70
         x: Screen.width / 2 - width / 2
         y: 14
         color: "transparent"
@@ -297,10 +315,10 @@ Item {
 
         Rectangle {
             anchors.fill: parent
-            color: settingsPage.nowBarStyle === "Samsung Now Bar" ? "#F015201C" : settingsPage.nowBarStyle === "Xiaomi Island" ? "#F0101014" : settingsPage.nowBarStyle === "Dynamic Island" ? "#F008080A" : "#F0182425"
-            border.color: settingsPage.nowBarStyle === "Dynamic Island" ? "#554A4A4A" : settingsPage.nowBarStyle === "Xiaomi Island" ? "#667D8BFF" : "#527A8C78"
+            color: sharedState.nowBarStyle === "Samsung Now Bar" ? "#F015201C" : sharedState.nowBarStyle === "Xiaomi Island" ? "#F0101014" : sharedState.nowBarStyle === "Dynamic Island" ? "#F008080A" : "#F0182425"
+            border.color: sharedState.nowBarStyle === "Dynamic Island" ? "#554A4A4A" : sharedState.nowBarStyle === "Xiaomi Island" ? "#667D8BFF" : "#527A8C78"
             border.width: 1
-            radius: settingsPage.nowBarStyle === "Dynamic Island" ? 34 : settingsPage.nowBarStyle === "Samsung Now Bar" ? 18 : settingsPage.nowBarStyle === "Kompakt" ? 16 : 22
+            radius: sharedState.nowBarStyle === "Dynamic Island" ? 34 : sharedState.nowBarStyle === "Samsung Now Bar" ? 18 : sharedState.nowBarStyle === "Kompakt" ? 16 : 22
 
             Column {
                 anchors.fill: parent
