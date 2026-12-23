@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.21)
 
 project(StellarMusic
-    VERSION 1.0.0
+    VERSION 1.1.0
     DESCRIPTION "Stellar Music — Aurora Glass desktop music player"
     LANGUAGES CXX
 )
@@ -49,6 +49,8 @@ qt_add_qml_module(stellar-music
     QML_FILES
         Main.qml
         Player.qml
+        AppState.qml
+        i18n.js
         components/TouchlightField.qml
         components/GlassDock.qml
         pages/MenuPage.qml
