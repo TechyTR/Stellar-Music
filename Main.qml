@@ -85,12 +85,24 @@ Window {
             color: "#D6E9DC"
             font.pixelSize: 12
         }
+        Text {
+            Layout.fillWidth: true
+            visible: playerLoader.status === Loader.Error && qmlDiagnostics.lastError.length > 0
+            text: qmlDiagnostics.lastError
+            color: "#F0A49A"
+            font.pixelSize: 10
+            wrapMode: Text.Wrap
+            maximumLineCount: 7
+            elide: Text.ElideRight
+            horizontalAlignment: Text.AlignHCenter
+        }
         Rectangle {
             Layout.alignment: Qt.AlignHCenter
             Layout.preferredWidth: 210
             Layout.preferredHeight: 3
             radius: 2
             color: "#263A32"
+            visible: playerLoader.status !== Loader.Error
             Rectangle {
                 width: playerLoader.status === Loader.Ready ? parent.width : parent.width * 0.45
                 height: parent.height
