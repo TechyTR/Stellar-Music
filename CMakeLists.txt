@@ -54,6 +54,8 @@ qt_add_qml_module(stellar-music
         pages/MenuPage.qml
         pages/LibraryPage.qml
         pages/SettingsPage.qml
+    RESOURCES
+        Assets/Icon.png
 )
 
 qt_add_shaders(stellar-music "stellar_shaders"
