@@ -13,7 +13,7 @@ int main(int argc, char *argv[])
     QGuiApplication app(argc, argv);
 
     QGuiApplication::setApplicationName(QStringLiteral("Stellar Music"));
-    QGuiApplication::setApplicationVersion(QStringLiteral("1.0.0"));
+    QGuiApplication::setApplicationVersion(QStringLiteral("1.1.0"));
     QGuiApplication::setOrganizationName(QStringLiteral("TechyTR"));
     QGuiApplication::setWindowIcon(QIcon(QStringLiteral(":/qt/qml/StellarMusic/Assets/Icon.png")));
 
