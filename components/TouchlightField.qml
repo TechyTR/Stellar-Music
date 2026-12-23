@@ -13,6 +13,7 @@ Item {
 
     ShaderEffect {
         anchors.fill: parent
+        visible: root.effectsEnabled
 
         property vector2d resolution: Qt.vector2d(Math.max(width, 1), Math.max(height, 1))
         property vector2d pointerPosition: Qt.vector2d(root.pointerPosition.x, root.pointerPosition.y)
@@ -27,7 +28,7 @@ Item {
     Timer {
         interval: 16
         repeat: true
-        running: true
+        running: root.effectsEnabled
 
         onTriggered: {
             root.animationTime += 0.016;
