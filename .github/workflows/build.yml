@@ -23,7 +23,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y \
-            build-essential cmake ninja-build \
+            build-essential cmake ninja-build dpkg-dev \
             qt6-base-dev qt6-declarative-dev \
             qt6-shadertools-dev qt6-multimedia-dev \
             qt6-tools-dev qt6-tools-dev-tools \
@@ -38,22 +38,49 @@ jobs:
       - name: Build
         run: cmake --build build --parallel
 
-      - name: Package Linux application
+      - name: Stage Debian package
         run: |
-          mkdir -p AppDir
-          cmake --install build --prefix "$PWD/AppDir"
-          cat > AppDir/run.sh <<'EOF'
-          #!/bin/sh
-          APP_DIR="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
-          exec "$APP_DIR/usr/bin/stellar-music" "$@"
-          EOF
-          chmod +x AppDir/run.sh
-          tar -czf Stellar-Music-1.1.0-linux-x86_64.tar.gz -C AppDir .
+          set -eu
+          PKG="pkg-root"
+          VERSION="1.1.0"
+          ARCH="amd64"
 
-      - name: Upload Linux package
+          install -D -m 0755 build/stellar-music "$PKG/usr/bin/stellar-music"
+          install -D -m 0644 Assets/Icon.png "$PKG/usr/share/icons/hicolor/512x512/apps/stellar-music.png"
+
+          install -d "$PKG/usr/share/applications"
+          cat > "$PKG/usr/share/applications/stellar-music.desktop" <<'EOF'
+          [Desktop Entry]
+          Type=Application
+          Name=Stellar Music
+          Comment=Desktop music player
+          Exec=stellar-music
+          Icon=stellar-music
+          Terminal=false
+          Categories=AudioVideo;Audio;Player;
+          StartupNotify=true
+          EOF
+
+          install -d "$PKG/DEBIAN"
+          cat > "$PKG/DEBIAN/control" <<EOF
+          Package: stellar-music
+          Version: ${VERSION}
+          Section: sound
+          Priority: optional
+          Architecture: ${ARCH}
+          Maintainer: TechyTR
+          Depends: libqt6core6, libqt6gui6, libqt6qml6, libqt6quick6, libqt6quickcontrols2-6, libqt6network6, libqt6multimedia6, qml6-module-qtquick, qml6-module-qtquick-layouts, qml6-module-qtquick-controls, qml6-module-qt-labs-settings, qml6-module-qtmultimedia
+          Description: Stellar Music desktop music player
+           A Qt Quick music player with online discovery and an offline library.
+          EOF
+
+          dpkg-deb --root-owner-group --build "$PKG" "Stellar-Music-${VERSION}-amd64.deb"
+          dpkg-deb --info "Stellar-Music-${VERSION}-amd64.deb"
+
+      - name: Upload Debian package
         uses: actions/upload-artifact@v4
         with:
-          name: Stellar-Music-1.1.0-linux-x86_64
-          path: Stellar-Music-1.1.0-linux-x86_64.tar.gz
+          name: Stellar-Music-1.1.0-deb-amd64
+          path: Stellar-Music-1.1.0-amd64.deb
           if-no-files-found: error
           retention-days: 30
