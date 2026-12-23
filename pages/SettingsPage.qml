@@ -6,7 +6,7 @@ import Qt.labs.settings
 Item {
     id: root
 
-    property bool ambientLight: true
+    property bool ambientLight: false
     property bool reducedMotion: false
     property var selectedTags: musicService.preferredTags
     property string themeName: preferences.themeName
@@ -19,7 +19,7 @@ Item {
         category: "StellarMusic"
         property string themeName: "Stellar Aurora"
         property string accentColor: "#70C99B"
-        property bool optimizationMode: false
+        property bool optimizationMode: true
         property bool backgroundPlayback: true
     }
 
