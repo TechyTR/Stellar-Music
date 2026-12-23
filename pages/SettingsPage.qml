@@ -14,10 +14,13 @@ Item {
     function toggleTag(tag) {
         var next = selectedTags.slice();
         var position = next.indexOf(tag);
-        if (position >= 0)
+        if (position >= 0) {
+            if (next.length === 1)
+                return;
             next.splice(position, 1);
-        else
+        } else {
             next.push(tag);
+        }
         selectedTags = next;
     }
 
