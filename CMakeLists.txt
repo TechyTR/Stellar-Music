@@ -10,7 +10,7 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-find_package(Qt6 6.6 REQUIRED COMPONENTS
+find_package(Qt6 6.4 REQUIRED COMPONENTS
     Quick
     QuickControls2
     ShaderTools
@@ -18,7 +18,7 @@ find_package(Qt6 6.6 REQUIRED COMPONENTS
     Multimedia
 )
 
-qt_standard_project_setup(REQUIRES 6.6)
+qt_standard_project_setup(REQUIRES 6.4)
 
 set_source_files_properties(components/TouchlightField.qml PROPERTIES
     QT_RESOURCE_ALIAS TouchlightField.qml
@@ -71,5 +71,5 @@ target_link_libraries(stellar-music PRIVATE
 if(UNIX AND NOT APPLE)
     install(TARGETS stellar-music
         RUNTIME DESTINATION bin
-)
+    )
 endif()
