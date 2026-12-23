@@ -5,6 +5,31 @@ import QtQuick.Controls
 Item {
     id: root
 
+    function filteredOfflineTracks() {
+        var query = archiveSearch.text.trim().toLowerCase();
+        var tracks = musicService.offlineTracks.slice(0);
+        if (query.length > 0) {
+            tracks = tracks.filter(function(track) {
+                var title = String(track.title || "").toLowerCase();
+                var artist = String(track.artist || "").toLowerCase();
+                var album = String(track.album || "").toLowerCase();
+                return title.indexOf(query) >= 0
+                    || artist.indexOf(query) >= 0
+                    || album.indexOf(query) >= 0;
+            });
+        }
+        if (archiveSort.currentIndex === 1) {
+            tracks.sort(function(a, b) {
+                return String(a.artist || "").localeCompare(String(b.artist || ""));
+            });
+        } else if (archiveSort.currentIndex === 2) {
+            tracks.sort(function(a, b) {
+                return String(a.title || "").localeCompare(String(b.title || ""));
+            });
+        }
+        return tracks;
+    }
+
     ColumnLayout {
         anchors.fill: parent
         spacing: 16
@@ -266,13 +291,38 @@ Item {
                         }
                     }
 
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: 8
+
+                        TextField {
+                            id: archiveSearch
+                            Layout.fillWidth: true
+                            placeholderText: "Arşivde parça veya sanatçı ara…"
+                            selectByMouse: true
+                            color: "#E7F2EA"
+                            placeholderTextColor: "#718A7D"
+                            background: Rectangle {
+                                radius: 10
+                                color: "#A6101918"
+                                border.color: "#3556473F"
+                            }
+                        }
+
+                        ComboBox {
+                            id: archiveSort
+                            Layout.preferredWidth: 132
+                            model: ["Eklenme sırası", "Sanatçı A–Z", "Parça A–Z"]
+                        }
+                    }
+
                     ListView {
                         id: offlineList
                         Layout.fillWidth: true
                         Layout.fillHeight: true
                         clip: true
                         spacing: 7
-                        model: musicService.offlineTracks
+                        model: root.filteredOfflineTracks()
 
                         delegate: Rectangle {
                             required property var modelData
