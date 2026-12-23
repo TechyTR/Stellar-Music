@@ -1,0 +1,318 @@
+import QtQuick
+import QtQuick.Layouts
+import QtQuick.Controls
+
+Item {
+    id: root
+
+    ColumnLayout {
+        anchors.fill: parent
+        spacing: 16
+
+        RowLayout {
+            Layout.fillWidth: true
+
+            ColumnLayout {
+                spacing: 5
+                Text {
+                    text: "Kütüphanen"
+                    color: "#F1F7F3"
+                    font.pixelSize: 29
+                    font.weight: Font.DemiBold
+                }
+                Text {
+                    text: "İnternetten keşfet, cihazında sakla, çevrimdışı dinle."
+                    color: "#8FA69B"
+                    font.pixelSize: 13
+                }
+            }
+
+            Item { Layout.fillWidth: true }
+
+            Text {
+                text: musicService.offlineTracks.length + " PARÇA KAYITLI"
+                color: "#9BC9AE"
+                font.pixelSize: 9
+                font.letterSpacing: 1.4
+            }
+        }
+
+        RowLayout {
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            spacing: 14
+
+            Rectangle {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                radius: 20
+                color: "#75121B1A"
+                border.color: "#294A5A4C"
+
+                ColumnLayout {
+                    anchors.fill: parent
+                    anchors.margins: 17
+                    spacing: 12
+
+                    RowLayout {
+                        Layout.fillWidth: true
+                        Text {
+                            text: "Müzik keşfet"
+                            color: "#EAF4ED"
+                            font.pixelSize: 17
+                            font.weight: Font.DemiBold
+                        }
+                        Item { Layout.fillWidth: true }
+                        Text {
+                            text: "ONLINE"
+                            color: "#7FAF92"
+                            font.pixelSize: 9
+                            font.letterSpacing: 1.4
+                        }
+                    }
+
+                    RowLayout {
+                        Layout.fillWidth: true
+                        TextField {
+                            id: searchField
+                            Layout.fillWidth: true
+                            placeholderText: "Parça, sanatçı veya tür ara…"
+                            selectByMouse: true
+                            onAccepted: musicService.search(text, [])
+                            background: Rectangle {
+                                radius: 11
+                                color: "#A6101918"
+                                border.color: "#3556473F"
+                            }
+                            color: "#E7F2EA"
+                            placeholderTextColor: "#718A7D"
+                        }
+
+                        Button {
+                            text: "Ara"
+                            onClicked: musicService.search(searchField.text, [])
+                            background: Rectangle {
+                                radius: 10
+                                color: "#315B48"
+                            }
+                            contentItem: Text {
+                                text: parent.text
+                                color: "#F0FFF5"
+                                font.pixelSize: 11
+                                horizontalAlignment: Text.AlignHCenter
+                                verticalAlignment: Text.AlignVCenter
+                            }
+                        }
+                    }
+
+                    Text {
+                        Layout.fillWidth: true
+                        text: "Parça önizlemesini dinleyebilir, indirmeye izin verilenleri arşivine ekleyebilirsin."
+                        color: "#7F978B"
+                        font.pixelSize: 10
+                        wrapMode: Text.WordWrap
+                    }
+
+                    ListView {
+                        id: searchList
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+                        clip: true
+                        spacing: 7
+                        model: musicService.searchResults
+
+                        delegate: Rectangle {
+                            required property var modelData
+                            width: searchList.width
+                            height: 76
+                            radius: 12
+                            color: "#71192320"
+                            border.color: "#203C483B"
+
+                            RowLayout {
+                                anchors.fill: parent
+                                anchors.leftMargin: 10
+                                anchors.rightMargin: 10
+                                spacing: 9
+
+                                Rectangle {
+                                    Layout.preferredWidth: 45
+                                    Layout.preferredHeight: 45
+                                    radius: 9
+                                    color: "#315A4B"
+                                    Text {
+                                        anchors.centerIn: parent
+                                        text: "♫"
+                                        color: "#D6F0DE"
+                                        font.pixelSize: 19
+                                    }
+                                }
+
+                                ColumnLayout {
+                                    Layout.fillWidth: true
+                                    spacing: 3
+                                    Text {
+                                        Layout.fillWidth: true
+                                        text: modelData.title
+                                        color: "#E8F2EB"
+                                        font.pixelSize: 11
+                                        font.weight: Font.DemiBold
+                                        elide: Text.ElideRight
+                                    }
+                                    Text {
+                                        Layout.fillWidth: true
+                                        text: modelData.artist + "  ·  " + modelData.album
+                                        color: "#82998D"
+                                        font.pixelSize: 9
+                                        elide: Text.ElideRight
+                                    }
+                                    Text {
+                                        text: modelData.downloadAllowed ? "İndirmeye izin veriliyor" : "Yalnızca çevrimiçi dinleme"
+                                        color: modelData.downloadAllowed ? "#8DC59F" : "#B59B77"
+                                        font.pixelSize: 8
+                                    }
+                                }
+
+                                ColumnLayout {
+                                    spacing: 4
+                                    Button {
+                                        text: "▶"
+                                        Layout.preferredWidth: 36
+                                        Layout.preferredHeight: 29
+                                        onClicked: musicService.playTrack(modelData)
+                                        background: Rectangle { radius: 8; color: "#263E36" }
+                                        contentItem: Text {
+                                            text: parent.text
+                                            color: "#E6F5EA"
+                                            horizontalAlignment: Text.AlignHCenter
+                                            verticalAlignment: Text.AlignVCenter
+                                        }
+                                    }
+                                    Button {
+                                        text: "↓"
+                                        Layout.preferredWidth: 36
+                                        Layout.preferredHeight: 29
+                                        enabled: modelData.downloadAllowed && !modelData.downloaded && !musicService.busy
+                                        onClicked: musicService.downloadTrack(modelData)
+                                        background: Rectangle { radius: 8; color: enabled ? "#315B48" : "#282F2D" }
+                                        contentItem: Text {
+                                            text: parent.text
+                                            color: enabled ? "#F0FFF5" : "#718078"
+                                            horizontalAlignment: Text.AlignHCenter
+                                            verticalAlignment: Text.AlignVCenter
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        Text {
+                            anchors.centerIn: parent
+                            visible: searchList.count === 0
+                            text: "Aramak için üstteki alanı kullan."
+                            color: "#667E72"
+                            font.pixelSize: 11
+                        }
+                    }
+                }
+            }
+
+            Rectangle {
+                Layout.preferredWidth: 420
+                Layout.fillHeight: true
+                radius: 20
+                color: "#75121B1A"
+                border.color: "#294A5A4C"
+
+                ColumnLayout {
+                    anchors.fill: parent
+                    anchors.margins: 17
+                    spacing: 12
+
+                    RowLayout {
+                        Layout.fillWidth: true
+                        Text {
+                            text: "Çevrimdışı arşiv"
+                            color: "#EAF4ED"
+                            font.pixelSize: 17
+                            font.weight: Font.DemiBold
+                        }
+                        Item { Layout.fillWidth: true }
+                        Text {
+                            text: "LOCAL"
+                            color: "#9BC9AE"
+                            font.pixelSize: 9
+                            font.letterSpacing: 1.4
+                        }
+                    }
+
+                    ListView {
+                        id: offlineList
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+                        clip: true
+                        spacing: 7
+                        model: musicService.offlineTracks
+
+                        delegate: Rectangle {
+                            required property var modelData
+                            width: offlineList.width
+                            height: 58
+                            radius: 11
+                            color: "#71192320"
+                            border.color: "#203C483B"
+
+                            RowLayout {
+                                anchors.fill: parent
+                                anchors.leftMargin: 11
+                                anchors.rightMargin: 11
+
+                                ColumnLayout {
+                                    Layout.fillWidth: true
+                                    spacing: 4
+                                    Text {
+                                        Layout.fillWidth: true
+                                        text: modelData.title
+                                        color: "#E8F2EB"
+                                        font.pixelSize: 11
+                                        font.weight: Font.Medium
+                                        elide: Text.ElideRight
+                                    }
+                                    Text {
+                                        text: modelData.artist
+                                        color: "#82998D"
+                                        font.pixelSize: 9
+                                        elide: Text.ElideRight
+                                    }
+                                }
+
+                                Button {
+                                    text: "▶"
+                                    Layout.preferredWidth: 36
+                                    Layout.preferredHeight: 32
+                                    onClicked: musicService.playTrack(modelData)
+                                    background: Rectangle { radius: 8; color: "#315B48" }
+                                    contentItem: Text {
+                                        text: parent.text
+                                        color: "#F0FFF5"
+                                        horizontalAlignment: Text.AlignHCenter
+                                        verticalAlignment: Text.AlignVCenter
+                                    }
+                                }
+                            }
+                        }
+
+                        Text {
+                            anchors.centerIn: parent
+                            visible: offlineList.count === 0
+                            text: "Henüz kayıtlı parça yok.\nAyarlar'dan çevrimdışı paketini hazırla."
+                            color: "#718A7D"
+                            font.pixelSize: 11
+                            horizontalAlignment: Text.AlignHCenter
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
