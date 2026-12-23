@@ -1,0 +1,32 @@
+# CMake
+/build/
+/cmake-build-*/
+/CMakeFiles/
+/CMakeCache.txt
+/cmake_install.cmake
+/Makefile
+/compile_commands.json
+
+# Qt
+/.qtcreator/
+/.qt/
+*.user
+*.qmlc
+.qmlproject.user
+
+# IDEs
+/.idea/
+/.vscode/
+
+# Generated binaries
+*.o
+*.obj
+*.so
+*.dll
+*.dylib
+*.exe
+
+# Local credentials and test settings
+.env
+.env.*
+!.env.example
