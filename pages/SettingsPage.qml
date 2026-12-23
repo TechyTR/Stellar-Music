@@ -1,13 +1,27 @@
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls
-import Qt.labs.settings
+import "../i18n.js" as I18n
 
 Item {
     id: root
 
-    property bool ambientLight: false
-    property bool reducedMotion: false
+    property var appState
+    property bool ambientLight: appState.ambientLight
+    property bool reducedMotion: appState.reducedMotion
+    property var selectedTags: musicService.preferredTags
+    property string themeName: appState.themeName
+    property string accentColor: appState.accentColor
+    property bool optimizationMode: appState.optimizationMode
+    property bool backgroundPlayback: appState.backgroundPlayback
+    property string nowBarStyle: appState.nowBarStyle
+    property string iconStyle: appState.iconStyle
+    property string sticker: appState.sticker
+    property real stickerScale: appState.stickerScale
+    property real stickerX: appState.stickerX
+    property real stickerY: appState.stickerY
+    property string language: appState.language
+
     property var selectedTags: musicService.preferredTags
     property string themeName: preferences.themeName
     property string accentColor: preferences.accentColor
@@ -20,20 +34,26 @@ Item {
     property real stickerX: preferences.stickerX
     property real stickerY: preferences.stickerY
 
-    Settings {
-        id: preferences
-        category: "StellarMusic"
-        property string themeName: "Stellar Aurora"
-        property string accentColor: "#70C99B"
-        property bool optimizationMode: true
-        property bool backgroundPlayback: true
-        property string nowBarStyle: "Stellar Island"
-        property string iconStyle: "Stellar Star"
-        property string sticker: "Yok"
-        property real stickerScale: 1.0
-        property real stickerX: 0.84
-        property real stickerY: 0.12
+    onThemeNameChanged: appState.themeName = themeName
+    onAccentColorChanged: appState.accentColor = accentColor
+    onOptimizationModeChanged: appState.optimizationMode = optimizationMode
+    onBackgroundPlaybackChanged: appState.backgroundPlayback = backgroundPlayback
+    onNowBarStyleChanged: appState.nowBarStyle = nowBarStyle
+    onIconStyleChanged: {
+        appState.iconStyle = iconStyle;
+        musicService.setApplicationIcon(iconStyle);
     }
+    onStickerChanged: appState.sticker = sticker
+    onStickerScaleChanged: appState.stickerScale = stickerScale
+    onStickerXChanged: appState.stickerX = stickerX
+    onStickerYChanged: appState.stickerY = stickerY
+    onLanguageChanged: appState.language = language
+    onAmbientLightChanged: appState.ambientLight = ambientLight
+    onReducedMotionChanged: appState.reducedMotion = reducedMotion
+
+    onSelectedTagsChanged: musicService.setPreferredTags(selectedTags)
+
+    Component.onCompleted: musicService.setApplicationIcon(root.iconStyle)
 
     onThemeNameChanged: preferences.themeName = themeName
     onAccentColorChanged: preferences.accentColor = accentColor
@@ -70,16 +90,37 @@ Item {
         anchors.fill: parent
         spacing: 20
 
+        RowLayout {
+            Layout.fillWidth: true
+            Text { text: I18n.t(root.language, "language"); color: "#DCEAE0"; font.pixelSize: 11; font.weight: Font.DemiBold }
+            Item { Layout.fillWidth: true }
+            ComboBox {
+                Layout.preferredWidth: 180
+                model: [
+                    { label: "Türkçe", code: "tr" },
+                    { label: "English", code: "en" },
+                    { label: "Deutsch", code: "de" },
+                    { label: "Italiano", code: "it" },
+                    { label: "简体中文", code: "zh" },
+                    { label: "Français", code: "fr" },
+                    { label: "العربية", code: "ar" }
+                ]
+                textRole: "label"
+                currentIndex: Math.max(0, ["tr", "en", "de", "it", "zh", "fr", "ar"].indexOf(root.language))
+                onActivated: root.language = model[index].code
+            }
+        }
+
         ColumnLayout {
             spacing: 5
             Text {
-                text: "Ayarlar"
+                text: I18n.t(root.language, "settings")
                 color: "#F1F7F3"
                 font.pixelSize: 29
                 font.weight: Font.DemiBold
             }
             Text {
-                text: "Müzik arşivini ve Aurora görünümünü düzenle."
+                text: I18n.t(root.language, "settingsSubtitle")
                 color: "#8FA69B"
                 font.pixelSize: 13
             }
