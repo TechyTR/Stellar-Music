@@ -5,12 +5,11 @@ Item {
 
     property int currentIndex: 0
     property bool dragging: false
+    property bool dragGesture: false
     property real blobCenterX: width * (currentIndex + 0.5) / 3
     property real blobWidth: 116
     property real dragStartX: blobCenterX
     property real animationTime: 0.0
-
-    signal pageChanged(int index)
 
     width: 468
     height: 88
@@ -18,9 +17,8 @@ Item {
     function moveBlob(x) {
         blobCenterX = Math.max(58, Math.min(width - 58, x));
         var nextIndex = Math.max(0, Math.min(2, Math.floor(blobCenterX / (width / 3))));
-        if (nextIndex !== currentIndex) {
+        if (nextIndex !== currentIndex)
             currentIndex = nextIndex;
-        }
     }
 
     function settleBlob() {
@@ -32,7 +30,6 @@ Item {
     onCurrentIndexChanged: {
         if (!dragging)
             blobCenterX = width * (currentIndex + 0.5) / 3;
-        pageChanged(currentIndex);
     }
 
     onWidthChanged: {
@@ -162,12 +159,16 @@ Item {
                 pressAndHoldInterval: 420
                 cursorShape: root.dragging ? Qt.ClosedHandCursor : Qt.PointingHandCursor
 
+                onPressed: root.dragGesture = false
+
                 onClicked: {
-                    if (!root.dragging)
-                        root.currentIndex = tab.index;
+                    if (root.dragGesture)
+                        return;
+                    root.currentIndex = tab.index;
                 }
 
                 onPressAndHold: function(mouse) {
+                    root.dragGesture = true;
                     root.dragging = true;
                     root.dragStartX = root.blobCenterX;
                     root.blobWidth = 154;
