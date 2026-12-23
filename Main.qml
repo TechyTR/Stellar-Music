@@ -36,7 +36,7 @@ Window {
     MediaPlayer {
         id: bootVideo
         videoOutput: bootVideoOutput
-        source: Qt.resolvedUrl("Assets/Boot.mp4")
+        source: Qt.resolvedUrl("Assets/boot.mp4")
         audioOutput: null
         onPlaybackStateChanged: {
             if (playbackState === MediaPlayer.StoppedState && mediaStatus === MediaPlayer.EndOfMedia)
