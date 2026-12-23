@@ -40,13 +40,18 @@ Item {
     onOptimizationModeChanged: preferences.optimizationMode = optimizationMode
     onBackgroundPlaybackChanged: preferences.backgroundPlayback = backgroundPlayback
     onNowBarStyleChanged: preferences.nowBarStyle = nowBarStyle
-    onIconStyleChanged: preferences.iconStyle = iconStyle
+    onIconStyleChanged: {
+        preferences.iconStyle = iconStyle;
+        musicService.setApplicationIcon(iconStyle);
+    }
     onStickerChanged: preferences.sticker = sticker
     onStickerScaleChanged: preferences.stickerScale = stickerScale
     onStickerXChanged: preferences.stickerX = stickerX
     onStickerYChanged: preferences.stickerY = stickerY
 
     onSelectedTagsChanged: musicService.setPreferredTags(selectedTags)
+
+    Component.onCompleted: musicService.setApplicationIcon(root.iconStyle)
 
     function toggleTag(tag) {
         var next = selectedTags.slice();
