@@ -73,7 +73,8 @@ MusicLibraryService::MusicLibraryService(QObject *parent)
                         .filePath(QStringLiteral("OfflineLibrary"));
     QDir().mkpath(m_libraryPath);
 
-    m_audioOutput.setVolume(0.72);
+    m_volume = qBound<qreal>(0.0, settings.value(QStringLiteral("music/volume"), 0.72).toReal(), 1.0);
+    m_audioOutput.setVolume(m_volume);
     m_player.setAudioOutput(&m_audioOutput);
 
     connect(&m_player, &QMediaPlayer::playbackStateChanged, this, [this]() {
@@ -117,6 +118,19 @@ QString MusicLibraryService::currentArtist() const { return m_currentArtist; }
 bool MusicLibraryService::playing() const
 {
     return m_player.playbackState() == QMediaPlayer::PlayingState;
+}
+qreal MusicLibraryService::volume() const { return m_volume; }
+
+void MusicLibraryService::setVolume(qreal value)
+{
+    const qreal bounded = qBound<qreal>(0.0, value, 1.0);
+    if (qFuzzyCompare(m_volume + 1.0, bounded + 1.0))
+        return;
+    m_volume = bounded;
+    m_audioOutput.setVolume(m_volume);
+    QSettings settings;
+    settings.setValue(QStringLiteral("music/volume"), m_volume);
+    emit volumeChanged();
 }
 qint64 MusicLibraryService::position() const { return m_player.position(); }
 qint64 MusicLibraryService::duration() const { return m_player.duration(); }
@@ -294,7 +308,7 @@ void MusicLibraryService::requestCatalog(const QString &query, const QStringList
 
     QNetworkRequest request(url);
     request.setHeader(QNetworkRequest::UserAgentHeader,
-                      QStringLiteral("StellarMusic/0.2 (open-source music discovery)"));
+                      QStringLiteral("StellarMusic/1.0.0 (open-source music discovery)"));
     QNetworkReply *reply = m_network.get(request);
 
     connect(reply, &QNetworkReply::finished, this, [this, reply, tags]() {
