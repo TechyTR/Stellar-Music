@@ -13,6 +13,9 @@ Item {
     property string accentColor: preferences.accentColor
     property bool optimizationMode: preferences.optimizationMode
     property bool backgroundPlayback: preferences.backgroundPlayback
+    property string nowBarStyle: preferences.nowBarStyle
+    property string iconStyle: preferences.iconStyle
+    property string sticker: preferences.sticker
 
     Settings {
         id: preferences
@@ -21,12 +24,18 @@ Item {
         property string accentColor: "#70C99B"
         property bool optimizationMode: true
         property bool backgroundPlayback: true
+        property string nowBarStyle: "Stellar Island"
+        property string iconStyle: "Stellar Star"
+        property string sticker: "Yok"
     }
 
     onThemeNameChanged: preferences.themeName = themeName
     onAccentColorChanged: preferences.accentColor = accentColor
     onOptimizationModeChanged: preferences.optimizationMode = optimizationMode
     onBackgroundPlaybackChanged: preferences.backgroundPlayback = backgroundPlayback
+    onNowBarStyleChanged: preferences.nowBarStyle = nowBarStyle
+    onIconStyleChanged: preferences.iconStyle = iconStyle
+    onStickerChanged: preferences.sticker = sticker
 
     onSelectedTagsChanged: musicService.setPreferredTags(selectedTags)
 
@@ -291,6 +300,15 @@ Item {
                         color: "#EAF4ED"
                         font.pixelSize: 16
                         font.weight: Font.DemiBold
+                    }
+
+                    Button {
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: 38
+                        text: "✦  Kişiselleştirme stüdyosunu aç"
+                        onClicked: customizationPopup.open()
+                        background: Rectangle { radius: 12; color: "#315B48"; border.color: "#719D83" }
+                        contentItem: Text { text: parent.text; color: "#F0FFF5"; font.pixelSize: 11; font.weight: Font.DemiBold; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
                     }
 
                     Text {
