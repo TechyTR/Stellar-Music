@@ -53,7 +53,8 @@ On Ubuntu 24.04, install the build dependencies:
       qt6-tools-dev qt6-tools-dev-tools \
       qml6-module-qtquick \
       qml6-module-qtquick-layouts \
-      qml6-module-qtquick-controls
+      qml6-module-qtquick-controls qml6-module-qt-labs-settings \
+      qml6-module-qtmultimedia
 
 Configure and compile:
 
@@ -63,6 +64,23 @@ Configure and compile:
 Launch:
 
     ./build/stellar-music
+
+## Running the packaged build on Pardus ETAP 23
+
+The CI archive contains the application executable, not a bundled Qt runtime. On the ETAP 23 Debian-based system, install the Qt 6 runtime modules before launching it (package names can vary with the enabled repositories):
+
+    sudo apt update
+    sudo apt install -y libqt6core6 libqt6gui6 libqt6qml6 libqt6quick6 \\
+      libqt6quickcontrols2-6 libqt6multimedia6 qml6-module-qtquick \\
+      qml6-module-qtquick-layouts qml6-module-qtquick-controls \\
+      qml6-module-qt-labs-settings qml6-module-qtmultimedia
+
+Extract the downloaded archive, then run the included launcher:
+
+    tar -xzf Stellar-Music-1.1.0-linux-x86_64.tar.gz
+    ./run.sh
+
+If a Qt module is missing, install the corresponding Qt 6 QML runtime package from the enabled Pardus repositories. A real ETAP 23 device test is still required for audio output, touch input and desktop integration.
 
 ## First-time music setup
 
