@@ -1,0 +1,32 @@
+{
+  "manifestVersion": 1,
+  "id": "techytr.aurora-spectrum",
+  "name": "Aurora Spectrum",
+  "version": "1.0.0",
+  "type": "visualizer",
+  "author": "TechyTR",
+  "description": "A low-overhead spectrum visualizer preset using the Stellar Aurora palette.",
+  "compatibility": {
+    "appMin": "1.1.0",
+    "appMax": "1.x"
+  },
+  "renderer": {
+    "id": "spectrum-bars",
+    "barCount": 32,
+    "minBarHeight": 0.06,
+    "maxBarHeight": 1.0,
+    "spacing": 0.28,
+    "smoothing": 0.72,
+    "mirror": true,
+    "palette": [
+      "#36C9A0",
+      "#557DFF",
+      "#A45BFF",
+      "#FF8A50"
+    ],
+    "background": "transparent",
+    "reducedMotionCompatible": true
+  },
+  "permissions": [],
+  "assets": []
+}
