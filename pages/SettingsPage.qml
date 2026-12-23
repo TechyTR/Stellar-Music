@@ -1,0 +1,340 @@
+import QtQuick
+import QtQuick.Layouts
+import QtQuick.Controls
+
+Item {
+    id: root
+
+    property bool ambientLight: true
+    property bool reducedMotion: false
+    property var selectedTags: ["electronic", "ambient"]
+
+    function toggleTag(tag) {
+        var next = selectedTags.slice();
+        var position = next.indexOf(tag);
+        if (position >= 0)
+            next.splice(position, 1);
+        else
+            next.push(tag);
+        selectedTags = next;
+    }
+
+    ColumnLayout {
+        anchors.fill: parent
+        spacing: 20
+
+        ColumnLayout {
+            spacing: 5
+            Text {
+                text: "Ayarlar"
+                color: "#F1F7F3"
+                font.pixelSize: 29
+                font.weight: Font.DemiBold
+            }
+            Text {
+                text: "Müzik arşivini ve Aurora görünümünü düzenle."
+                color: "#8FA69B"
+                font.pixelSize: 13
+            }
+        }
+
+        RowLayout {
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            spacing: 16
+
+            Rectangle {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                radius: 20
+                color: "#75121B1A"
+                border.color: "#294A5A4C"
+
+                ColumnLayout {
+                    anchors.fill: parent
+                    anchors.margins: 22
+                    spacing: 13
+
+                    RowLayout {
+                        Layout.fillWidth: true
+                        Text {
+                            text: "Çevrimdışı başlangıç paketi"
+                            color: "#EAF4ED"
+                            font.pixelSize: 17
+                            font.weight: Font.DemiBold
+                        }
+                        Item { Layout.fillWidth: true }
+                        Text {
+                            text: "FIRST RUN"
+                            color: "#9BC9AE"
+                            font.pixelSize: 9
+                            font.letterSpacing: 1.4
+                        }
+                    }
+
+                    Text {
+                        Layout.fillWidth: true
+                        text: "İlk kurulumunu internet olan yerde tamamla. Sevdiğin türleri seç; Stellar Music izinli parçaları indirip sanal makinenin diskine kalıcı olarak kaydetsin. Okulda internet olmasa da bu arşiv çalışır."
+                        color: "#8FA69B"
+                        font.pixelSize: 11
+                        wrapMode: Text.WordWrap
+                    }
+
+                    Text {
+                        text: "JAMENDO DEVELOPER CLIENT ID"
+                        color: "#8FB69C"
+                        font.pixelSize: 9
+                        font.letterSpacing: 1.3
+                    }
+
+                    TextField {
+                        id: clientIdField
+                        Layout.fillWidth: true
+                        text: musicService.clientId
+                        placeholderText: "Jamendo Client ID değerini buraya gir"
+                        selectByMouse: true
+                        onEditingFinished: musicService.setClientId(text)
+                        color: "#E7F2EA"
+                        placeholderTextColor: "#718A7D"
+                        background: Rectangle {
+                            radius: 11
+                            color: "#A6101918"
+                            border.color: "#3556473F"
+                        }
+                    }
+
+                    RowLayout {
+                        Layout.fillWidth: true
+                        Text {
+                            text: "Müzik tarzların"
+                            color: "#E5F1E8"
+                            font.pixelSize: 12
+                            font.weight: Font.DemiBold
+                        }
+                        Item { Layout.fillWidth: true }
+                        Text {
+                            text: selectedTags.length + " seçili"
+                            color: "#8BA99A"
+                            font.pixelSize: 9
+                        }
+                    }
+
+                    Flow {
+                        Layout.fillWidth: true
+                        spacing: 8
+
+                        Repeater {
+                            model: [
+                                { label: "Electronic", tag: "electronic" },
+                                { label: "Ambient", tag: "ambient" },
+                                { label: "Rock", tag: "rock" },
+                                { label: "Jazz", tag: "jazz" },
+                                { label: "Classical", tag: "classical" },
+                                { label: "Hip hop", tag: "hiphop" },
+                                { label: "Pop", tag: "pop" },
+                                { label: "Soundtrack", tag: "soundtrack" },
+                                { label: "World", tag: "world" }
+                            ]
+
+                            delegate: Button {
+                                required property var modelData
+                                checkable: true
+                                checked: root.selectedTags.indexOf(modelData.tag) >= 0
+                                text: modelData.label
+                                onClicked: root.toggleTag(modelData.tag)
+                                background: Rectangle {
+                                    radius: 15
+                                    color: parent.checked ? "#315B48" : "#77172220"
+                                    border.color: parent.checked ? "#719D83" : "#36544740"
+                                }
+                                contentItem: Text {
+                                    text: parent.text
+                                    color: parent.checked ? "#F0FFF5" : "#A0B6A9"
+                                    font.pixelSize: 10
+                                    horizontalAlignment: Text.AlignHCenter
+                                    verticalAlignment: Text.AlignVCenter
+                                }
+                            }
+                        }
+                    }
+
+                    RowLayout {
+                        Layout.fillWidth: true
+                        Text {
+                            text: "Paket büyüklüğü"
+                            color: "#E5F1E8"
+                            font.pixelSize: 12
+                            font.weight: Font.DemiBold
+                        }
+                        Item { Layout.fillWidth: true }
+                        Text {
+                            text: Math.round(trackCount.value) + " parça"
+                            color: "#A8D5B9"
+                            font.pixelSize: 11
+                        }
+                    }
+
+                    Slider {
+                        id: trackCount
+                        Layout.fillWidth: true
+                        from: 8
+                        to: 48
+                        stepSize: 4
+                        value: 24
+                    }
+
+                    Button {
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: 46
+                        text: musicService.busy ? "Paket hazırlanıyor…" : "Çevrimdışı müzik paketini hazırla"
+                        enabled: !musicService.busy && clientIdField.text.trim().length > 0 && root.selectedTags.length > 0
+                        onClicked: {
+                            musicService.setClientId(clientIdField.text);
+                            musicService.prepareOfflinePack(root.selectedTags, Math.round(trackCount.value));
+                        }
+                        background: Rectangle {
+                            radius: 13
+                            color: parent.enabled ? "#3B7658" : "#29342F"
+                            border.color: parent.enabled ? "#78B58D" : "#34433A"
+                        }
+                        contentItem: Text {
+                            text: parent.text
+                            color: parent.enabled ? "#F4FFF7" : "#7F9186"
+                            font.pixelSize: 11
+                            font.weight: Font.DemiBold
+                            horizontalAlignment: Text.AlignHCenter
+                            verticalAlignment: Text.AlignVCenter
+                        }
+                    }
+
+                    Text {
+                        Layout.fillWidth: true
+                        text: musicService.status
+                        color: "#A4C4B0"
+                        font.pixelSize: 10
+                        wrapMode: Text.WordWrap
+                    }
+
+                    Text {
+                        Layout.fillWidth: true
+                        text: "En fazla 512 MB indirme sınırı. Yalnızca sağlayıcının indirmeye açıkça izin verdiği parçalar kaydedilir."
+                        color: "#6F877B"
+                        font.pixelSize: 9
+                        wrapMode: Text.WordWrap
+                    }
+
+                    Item { Layout.fillHeight: true }
+
+                    Text {
+                        Layout.fillWidth: true
+                        text: "Yerel arşiv: " + musicService.libraryPath
+                        color: "#637C70"
+                        font.pixelSize: 9
+                        wrapMode: Text.WrapAnywhere
+                    }
+                }
+            }
+
+            Rectangle {
+                Layout.preferredWidth: 330
+                Layout.fillHeight: true
+                radius: 20
+                color: "#75121B1A"
+                border.color: "#294A5A4C"
+
+                ColumnLayout {
+                    anchors.fill: parent
+                    anchors.margins: 20
+                    spacing: 14
+
+                    Text {
+                        text: "Görünüm ve hareket"
+                        color: "#EAF4ED"
+                        font.pixelSize: 16
+                        font.weight: Font.DemiBold
+                    }
+
+                    Rectangle {
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: 78
+                        radius: 13
+                        color: "#182D2522"
+                        border.color: "#31534840"
+                        RowLayout {
+                            anchors.fill: parent
+                            anchors.leftMargin: 14
+                            anchors.rightMargin: 12
+                            ColumnLayout {
+                                Layout.fillWidth: true
+                                spacing: 5
+                                Text { text: "Ortam ışığı"; color: "#E4EFE8"; font.pixelSize: 11 }
+                                Text { text: "İmleci takip eden parlama"; color: "#819A8D"; font.pixelSize: 9 }
+                            }
+                            Switch {
+                                checked: root.ambientLight
+                                onToggled: root.ambientLight = checked
+                            }
+                        }
+                    }
+
+                    Rectangle {
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: 78
+                        radius: 13
+                        color: "#182D2522"
+                        border.color: "#31534840"
+                        RowLayout {
+                            anchors.fill: parent
+                            anchors.leftMargin: 14
+                            anchors.rightMargin: 12
+                            ColumnLayout {
+                                Layout.fillWidth: true
+                                spacing: 5
+                                Text { text: "Azaltılmış hareket"; color: "#E4EFE8"; font.pixelSize: 11 }
+                                Text { text: "Animasyon yoğunluğunu düşür"; color: "#819A8D"; font.pixelSize: 9 }
+                            }
+                            Switch {
+                                checked: root.reducedMotion
+                                onToggled: root.reducedMotion = checked
+                            }
+                        }
+                    }
+
+                    Rectangle {
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: 115
+                        radius: 13
+                        color: "#182D2522"
+                        border.color: "#31534840"
+                        ColumnLayout {
+                            anchors.fill: parent
+                            anchors.margins: 14
+                            spacing: 6
+                            Text {
+                                text: "Sanal makine notu"
+                                color: "#C9E7D3"
+                                font.pixelSize: 11
+                                font.weight: Font.DemiBold
+                            }
+                            Text {
+                                Layout.fillWidth: true
+                                text: "Müzikler uygulama klasöründe değil, kullanıcı veri alanında tutulur. VM'yi taşırken sanal diski veya bu klasörü de birlikte taşı."
+                                color: "#819A8D"
+                                font.pixelSize: 9
+                                wrapMode: Text.WordWrap
+                            }
+                        }
+                    }
+
+                    Item { Layout.fillHeight: true }
+                    Text {
+                        text: "Qt 6  ·  C++20  ·  GLSL  ·  CMake"
+                        color: "#637C70"
+                        font.pixelSize: 9
+                        font.letterSpacing: 0.7
+                    }
+                }
+            }
+        }
+    }
+}
