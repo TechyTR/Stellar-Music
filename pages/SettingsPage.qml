@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls
+import Qt.labs.settings
 
 Item {
     id: root
@@ -8,6 +9,24 @@ Item {
     property bool ambientLight: true
     property bool reducedMotion: false
     property var selectedTags: musicService.preferredTags
+    property string themeName: preferences.themeName
+    property string accentColor: preferences.accentColor
+    property bool optimizationMode: preferences.optimizationMode
+    property bool backgroundPlayback: preferences.backgroundPlayback
+
+    Settings {
+        id: preferences
+        category: "StellarMusic"
+        property string themeName: "Stellar Aurora"
+        property string accentColor: "#70C99B"
+        property bool optimizationMode: false
+        property bool backgroundPlayback: true
+    }
+
+    onThemeNameChanged: preferences.themeName = themeName
+    onAccentColorChanged: preferences.accentColor = accentColor
+    onOptimizationModeChanged: preferences.optimizationMode = optimizationMode
+    onBackgroundPlaybackChanged: preferences.backgroundPlayback = backgroundPlayback
 
     onSelectedTagsChanged: musicService.setPreferredTags(selectedTags)
 
@@ -272,6 +291,112 @@ Item {
                         color: "#EAF4ED"
                         font.pixelSize: 16
                         font.weight: Font.DemiBold
+                    }
+
+                    Text {
+                        text: "Tema"
+                        color: "#E4EFE8"
+                        font.pixelSize: 12
+                        font.weight: Font.DemiBold
+                    }
+
+                    Flow {
+                        Layout.fillWidth: true
+                        spacing: 7
+                        Repeater {
+                            model: ["Frosted Glass (Beta)", "Liquid Glass (Beta)", "Stellar Aurora", "Basic"]
+                            delegate: Button {
+                                required property string modelData
+                                text: modelData
+                                checkable: true
+                                checked: root.themeName === modelData
+                                onClicked: root.themeName = modelData
+                                background: Rectangle {
+                                    radius: 13
+                                    color: parent.checked ? "#315B48" : "#77172220"
+                                    border.color: parent.checked ? "#719D83" : "#36544740"
+                                }
+                                contentItem: Text {
+                                    text: parent.text
+                                    color: parent.checked ? "#F0FFF5" : "#A0B6A9"
+                                    font.pixelSize: 9
+                                    horizontalAlignment: Text.AlignHCenter
+                                    verticalAlignment: Text.AlignVCenter
+                                }
+                            }
+                        }
+                    }
+
+                    Flow {
+                        Layout.fillWidth: true
+                        spacing: 9
+                        visible: root.themeName === "Basic"
+                        Repeater {
+                            model: ["#70C99B", "#78A9E8", "#C18BE8", "#E5A66B", "#E47F91", "#E5D987"]
+                            delegate: Rectangle {
+                                required property string modelData
+                                width: 25
+                                height: 25
+                                radius: 13
+                                color: modelData
+                                border.width: root.accentColor === modelData ? 3 : 1
+                                border.color: root.accentColor === modelData ? "#F4FFF7" : "#66777777"
+                                MouseArea {
+                                    anchors.fill: parent
+                                    onClicked: root.accentColor = parent.modelData
+                                }
+                            }
+                        }
+                    }
+
+                    Rectangle {
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: 70
+                        radius: 13
+                        color: "#182D2522"
+                        border.color: "#31534840"
+                        RowLayout {
+                            anchors.fill: parent
+                            anchors.leftMargin: 14
+                            anchors.rightMargin: 12
+                            ColumnLayout {
+                                Layout.fillWidth: true
+                                spacing: 4
+                                Text { text: "Optimizasyon modu"; color: "#E4EFE8"; font.pixelSize: 11 }
+                                Text { text: "Görsel efekt ve animasyon yükünü azalt"; color: "#819A8D"; font.pixelSize: 9 }
+                            }
+                            Switch {
+                                checked: root.optimizationMode
+                                onToggled: {
+                                    root.optimizationMode = checked;
+                                    if (checked)
+                                        root.reducedMotion = true;
+                                }
+                            }
+                        }
+                    }
+
+                    Rectangle {
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: 70
+                        radius: 13
+                        color: "#182D2522"
+                        border.color: "#31534840"
+                        RowLayout {
+                            anchors.fill: parent
+                            anchors.leftMargin: 14
+                            anchors.rightMargin: 12
+                            ColumnLayout {
+                                Layout.fillWidth: true
+                                spacing: 4
+                                Text { text: "Arka planda çalma"; color: "#E4EFE8"; font.pixelSize: 11 }
+                                Text { text: "Pencere küçültülünce müziği sürdür"; color: "#819A8D"; font.pixelSize: 9 }
+                            }
+                            Switch {
+                                checked: root.backgroundPlayback
+                                onToggled: root.backgroundPlayback = checked
+                            }
+                        }
                     }
 
                     Rectangle {
