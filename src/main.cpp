@@ -2,6 +2,7 @@
 #include <QGuiApplication>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
+#include <QQmlPropertyMap>
 #include <QQuickStyle>
 #include <QUrl>
 #include <QIcon>
@@ -25,8 +26,24 @@ int main(int argc, char *argv[])
     QQuickStyle::setStyle(QStringLiteral("Basic"));
 
     MusicLibraryService musicService;
+    QQmlPropertyMap qmlDiagnostics;
+    qmlDiagnostics.insert(QStringLiteral("lastError"), QStringLiteral(""));
     QQmlApplicationEngine engine;
     engine.rootContext()->setContextProperty(QStringLiteral("musicService"), &musicService);
+    engine.rootContext()->setContextProperty(QStringLiteral("qmlDiagnostics"), &qmlDiagnostics);
+
+    QObject::connect(
+        &engine,
+        &QQmlEngine::warnings,
+        &app,
+        [&qmlDiagnostics](const QList<QQmlError> &warnings) {
+            QStringList messages;
+            for (const QQmlError &warning : warnings)
+                messages.append(warning.toString());
+            if (!messages.isEmpty())
+                qmlDiagnostics.insert(QStringLiteral("lastError"), messages.join(QLatin1Char('\n')));
+        }
+    );
 
     QObject::connect(
         &engine,
