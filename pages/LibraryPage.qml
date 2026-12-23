@@ -42,13 +42,13 @@ Item {
             ColumnLayout {
                 spacing: 5
                 Text {
-                    text: "Kütüphanen"
+                    text: I18n.t(root.language, "libraryTitle")
                     color: "#F1F7F3"
                     font.pixelSize: 29
                     font.weight: Font.DemiBold
                 }
                 Text {
-                    text: "İnternetten keşfet, cihazında sakla, çevrimdışı dinle."
+                    text: I18n.t(root.language, "librarySubtitle")
                     color: "#8FA69B"
                     font.pixelSize: 13
                 }
@@ -84,7 +84,7 @@ Item {
                     RowLayout {
                         Layout.fillWidth: true
                         Text {
-                            text: "Müzik keşfet"
+                            text: I18n.t(root.language, "discoverMusic")
                             color: "#EAF4ED"
                             font.pixelSize: 17
                             font.weight: Font.DemiBold
@@ -116,7 +116,7 @@ Item {
                         }
 
                         Button {
-                            text: "Ara"
+                            text: I18n.t(root.language, "searchButton")
                             onClicked: musicService.search(searchField.text, [])
                             background: Rectangle {
                                 radius: 10
@@ -134,7 +134,7 @@ Item {
 
                     Text {
                         Layout.fillWidth: true
-                        text: "Parça önizlemesini dinleyebilir, indirmeye izin verilenleri arşivine ekleyebilirsin."
+                        text: I18n.t(root.language, "previewHint")
                         color: "#7F978B"
                         font.pixelSize: 10
                         wrapMode: Text.WordWrap
@@ -256,7 +256,7 @@ Item {
                         Text {
                             anchors.centerIn: parent
                             visible: searchList.count === 0
-                            text: "Aramak için üstteki alanı kullan."
+                            text: I18n.t(root.language, "searchPrompt")
                             color: "#667E72"
                             font.pixelSize: 11
                         }
