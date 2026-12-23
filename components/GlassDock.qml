@@ -5,12 +5,12 @@ Item {
 
     property int currentIndex: 0
     property bool dragging: false
+    property bool dragGesture: false
+    property bool reducedMotion: false
     property real blobCenterX: width * (currentIndex + 0.5) / 3
     property real blobWidth: 116
     property real dragStartX: blobCenterX
     property real animationTime: 0.0
-
-    signal pageChanged(int index)
 
     width: 468
     height: 88
@@ -18,9 +18,8 @@ Item {
     function moveBlob(x) {
         blobCenterX = Math.max(58, Math.min(width - 58, x));
         var nextIndex = Math.max(0, Math.min(2, Math.floor(blobCenterX / (width / 3))));
-        if (nextIndex !== currentIndex) {
+        if (nextIndex !== currentIndex)
             currentIndex = nextIndex;
-        }
     }
 
     function settleBlob() {
@@ -32,7 +31,6 @@ Item {
     onCurrentIndexChanged: {
         if (!dragging)
             blobCenterX = width * (currentIndex + 0.5) / 3;
-        pageChanged(currentIndex);
     }
 
     onWidthChanged: {
@@ -43,8 +41,8 @@ Item {
     Timer {
         interval: 16
         repeat: true
-        running: true
-        onTriggered: root.animationTime += 0.016;
+        running: !root.reducedMotion
+        onTriggered: root.animationTime += 0.016
     }
 
     Rectangle {
@@ -89,8 +87,14 @@ Item {
             GradientStop { position: 0.45; color: "#A83FBD8D" }
             GradientStop { position: 1.0; color: "#4B8AD7B6" }
         }
-        Behavior on height { SpringAnimation { spring: 4.0; damping: 0.34 } }
-        Behavior on opacity { NumberAnimation { duration: 160 } }
+        Behavior on height {
+            enabled: !root.reducedMotion
+            SpringAnimation { spring: 4.0; damping: 0.34 }
+        }
+        Behavior on opacity {
+            enabled: !root.reducedMotion
+            NumberAnimation { duration: 160 }
+        }
     }
 
     ShaderEffect {
@@ -105,14 +109,15 @@ Item {
         property real time: root.animationTime
         property real pressure: root.dragging ? 1.0 : 0.18
 
-        fragmentShader: "qrc:/qt/qml/StellarMusic/shaders/liquid.frag.qsb"
+        fragmentShader: "qrc:/qt/qml/StellarMusic/shaders/shaders/liquid.frag.qsb"
 
         Behavior on x {
-            enabled: !root.dragging
+            enabled: !root.dragging && !root.reducedMotion
             SpringAnimation { spring: 3.8; damping: 0.28; epsilon: 0.5 }
         }
 
         Behavior on width {
+            enabled: !root.reducedMotion
             SpringAnimation { spring: 4.4; damping: 0.30; epsilon: 0.5 }
         }
     }
@@ -162,12 +167,16 @@ Item {
                 pressAndHoldInterval: 420
                 cursorShape: root.dragging ? Qt.ClosedHandCursor : Qt.PointingHandCursor
 
+                onPressed: root.dragGesture = false
+
                 onClicked: {
-                    if (!root.dragging)
-                        root.currentIndex = tab.index;
+                    if (root.dragGesture)
+                        return;
+                    root.currentIndex = tab.index;
                 }
 
                 onPressAndHold: function(mouse) {
+                    root.dragGesture = true;
                     root.dragging = true;
                     root.dragStartX = root.blobCenterX;
                     root.blobWidth = 154;
