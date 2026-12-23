@@ -320,7 +320,30 @@ Item {
         property bool expanded: false
 
         Rectangle {
+            id: nowBarHalo
             anchors.fill: parent
+            anchors.margins: -7
+            radius: sharedState.nowBarStyle === "Dynamic Island" ? 41 : 29
+            gradient: Gradient {
+                GradientStop { position: 0.0; color: musicService.currentCoverColors.length > 0 ? musicService.currentCoverColors[0] : "#36C9A0" }
+                GradientStop { position: 0.25; color: musicService.currentCoverColors.length > 1 ? musicService.currentCoverColors[1] : "#557DFF" }
+                GradientStop { position: 0.5; color: musicService.currentCoverColors.length > 2 ? musicService.currentCoverColors[2] : "#A45BFF" }
+                GradientStop { position: 0.75; color: musicService.currentCoverColors.length > 3 ? musicService.currentCoverColors[3] : "#FF8A50" }
+                GradientStop { position: 1.0; color: musicService.currentCoverColors.length > 4 ? musicService.currentCoverColors[4] : "#36C9A0" }
+            }
+            opacity: nowBar.visible && !sharedState.optimizationMode ? 0.88 : 0.48
+            RotationAnimation on rotation {
+                from: 0
+                to: 360
+                duration: 9000
+                loops: Animation.Infinite
+                running: nowBar.visible && !sharedState.reducedMotion && !sharedState.optimizationMode
+            }
+        }
+
+        Rectangle {
+            anchors.fill: parent
+            anchors.margins: 4
             color: sharedState.nowBarStyle === "Samsung Now Bar" ? "#F015201C" : sharedState.nowBarStyle === "Xiaomi Island" ? "#F0101014" : sharedState.nowBarStyle === "Dynamic Island" ? "#F008080A" : "#F0182425"
             border.color: sharedState.nowBarStyle === "Dynamic Island" ? "#554A4A4A" : sharedState.nowBarStyle === "Xiaomi Island" ? "#667D8BFF" : "#527A8C78"
             border.width: 1
