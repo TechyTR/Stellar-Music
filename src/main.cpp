@@ -4,6 +4,7 @@
 #include <QQmlContext>
 #include <QQuickStyle>
 #include <QUrl>
+#include <QIcon>
 
 #include "MusicLibraryService.h"
 
@@ -14,6 +15,7 @@ int main(int argc, char *argv[])
     QGuiApplication::setApplicationName(QStringLiteral("Stellar Music"));
     QGuiApplication::setApplicationVersion(QStringLiteral("0.2.0"));
     QGuiApplication::setOrganizationName(QStringLiteral("TechyTR"));
+    QGuiApplication::setWindowIcon(QIcon(QStringLiteral(":/qt/qml/StellarMusic/Assets/Icon.png")));
 
     QQuickStyle::setStyle(QStringLiteral("Basic"));
 
