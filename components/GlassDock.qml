@@ -7,6 +7,7 @@ Item {
     property bool dragging: false
     property bool dragGesture: false
     property bool reducedMotion: false
+    property bool effectsEnabled: !reducedMotion
     property real blobCenterX: width * (currentIndex + 0.5) / 3
     property real blobWidth: 116
     property real dragStartX: blobCenterX
@@ -75,6 +76,7 @@ Item {
 
     Rectangle {
         id: liquidTether
+        visible: root.effectsEnabled
         z: 1
         y: (root.height - height) / 2
         height: root.dragging ? 30 : 0
@@ -100,6 +102,7 @@ Item {
     ShaderEffect {
         id: liquidBlob
         z: 2
+        visible: root.effectsEnabled
         x: root.blobCenterX - width / 2
         y: (root.height - height) / 2
         width: root.blobWidth
