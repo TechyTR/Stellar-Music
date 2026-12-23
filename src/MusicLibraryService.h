@@ -54,6 +54,7 @@ public:
     Q_INVOKABLE void prepareOfflinePack(const QStringList &tags, int trackCount);
     Q_INVOKABLE void downloadTrack(const QVariantMap &track);
     Q_INVOKABLE void playTrack(const QVariantMap &track);
+    Q_INVOKABLE void playTrackFromList(const QVariantMap &track, const QVariantList &playlist);
     Q_INVOKABLE void togglePlayback();
     Q_INVOKABLE void seekTo(qint64 position);
     Q_INVOKABLE void nextTrack();
@@ -108,6 +109,7 @@ private:
     QStringList m_packTags;
     int m_packTagIndex = 0;
     QVariantMap m_activeTrack;
+    QVariantList m_playbackQueue;
     int m_currentTrackIndex = -1;
     bool m_loopEnabled = false;
 
