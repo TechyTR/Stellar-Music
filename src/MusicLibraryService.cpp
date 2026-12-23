@@ -1,6 +1,10 @@
 #include "MusicLibraryService.h"
 
 #include <QCoreApplication>
+#include <QGuiApplication>
+#include <QIcon>
+#include <QPainter>
+#include <QPixmap>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -876,4 +880,40 @@ void MusicLibraryService::toggleShuffle()
 {
     m_shuffleEnabled = !m_shuffleEnabled;
     emit shuffleEnabledChanged();
+}
+
+void MusicLibraryService::setApplicationIcon(const QString &style)
+{
+    QPixmap pixmap(128, 128);
+    pixmap.fill(Qt::transparent);
+
+    QPainter painter(&pixmap);
+    painter.setRenderHint(QPainter::Antialiasing, true);
+    painter.setPen(Qt::NoPen);
+    painter.setBrush(QColor(QStringLiteral("#101A18")));
+    painter.drawRoundedRect(QRectF(3, 3, 122, 122), 30, 30);
+
+    QLinearGradient gradient(16, 16, 112, 112);
+    gradient.setColorAt(0.0, QColor(QStringLiteral("#8BE0AA")));
+    gradient.setColorAt(1.0, QColor(QStringLiteral("#245B43")));
+    painter.setBrush(gradient);
+    painter.drawEllipse(QRectF(17, 17, 94, 94));
+
+    QString glyph = QStringLiteral("✳");
+    if (style == QStringLiteral("Orbit"))
+        glyph = QStringLiteral("◉");
+    else if (style == QStringLiteral("Comet"))
+        glyph = QStringLiteral("☄");
+    else if (style == QStringLiteral("Wave"))
+        glyph = QStringLiteral("≋");
+
+    painter.setPen(QColor(QStringLiteral("#F4FFF7")));
+    QFont font;
+    font.setPixelSize(68);
+    font.setBold(true);
+    painter.setFont(font);
+    painter.drawText(QRectF(17, 17, 94, 94), Qt::AlignCenter, glyph);
+    painter.end();
+
+    QGuiApplication::setWindowIcon(QIcon(pixmap));
 }
