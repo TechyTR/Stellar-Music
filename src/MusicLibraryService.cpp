@@ -768,12 +768,23 @@ void MusicLibraryService::playTrack(const QVariantMap &track)
     const QString trackId = track.value(QStringLiteral("id")).toString();
     const QString trackPath = track.value(QStringLiteral("filePath")).toString();
     m_currentTrackIndex = -1;
-    for (qsizetype i = 0; i < m_offlineTracks.size(); ++i) {
-        const QVariantMap candidate = m_offlineTracks.at(i).toMap();
+    for (qsizetype i = 0; i < m_playbackQueue.size(); ++i) {
+        const QVariantMap candidate = m_playbackQueue.at(i).toMap();
         if ((!trackId.isEmpty() && candidate.value(QStringLiteral("id")).toString() == trackId)
             || (!trackPath.isEmpty() && candidate.value(QStringLiteral("filePath")).toString() == trackPath)) {
             m_currentTrackIndex = static_cast<int>(i);
             break;
+        }
+    }
+    if (m_currentTrackIndex < 0 && !m_offlineTracks.isEmpty()) {
+        m_playbackQueue = m_offlineTracks;
+        for (qsizetype i = 0; i < m_playbackQueue.size(); ++i) {
+            const QVariantMap candidate = m_playbackQueue.at(i).toMap();
+            if ((!trackId.isEmpty() && candidate.value(QStringLiteral("id")).toString() == trackId)
+                || (!trackPath.isEmpty() && candidate.value(QStringLiteral("filePath")).toString() == trackPath)) {
+                m_currentTrackIndex = static_cast<int>(i);
+                break;
+            }
         }
     }
     m_activeTrack = track;
@@ -794,6 +805,12 @@ void MusicLibraryService::togglePlayback()
         m_player.play();
 }
 
+void MusicLibraryService::playTrackFromList(const QVariantMap &track, const QVariantList &playlist)
+{
+    m_playbackQueue = playlist;
+    playTrack(track);
+}
+
 void MusicLibraryService::seekTo(qint64 position)
 {
     if (m_player.duration() > 0)
@@ -802,19 +819,19 @@ void MusicLibraryService::seekTo(qint64 position)
 
 void MusicLibraryService::nextTrack()
 {
-    if (m_offlineTracks.isEmpty())
+    if (m_playbackQueue.isEmpty())
         return;
-    const int next = m_currentTrackIndex < 0 ? 0 : (m_currentTrackIndex + 1) % m_offlineTracks.size();
-    playTrack(m_offlineTracks.at(next).toMap());
+    const int next = m_currentTrackIndex < 0 ? 0 : (m_currentTrackIndex + 1) % m_playbackQueue.size();
+    playTrack(m_playbackQueue.at(next).toMap());
 }
 
 void MusicLibraryService::previousTrack()
 {
-    if (m_offlineTracks.isEmpty())
+    if (m_playbackQueue.isEmpty())
         return;
     const int previous = m_currentTrackIndex < 0
-        ? 0 : (m_currentTrackIndex + m_offlineTracks.size() - 1) % m_offlineTracks.size();
-    playTrack(m_offlineTracks.at(previous).toMap());
+        ? 0 : (m_currentTrackIndex + m_playbackQueue.size() - 1) % m_playbackQueue.size();
+    playTrack(m_playbackQueue.at(previous).toMap());
 }
 
 void MusicLibraryService::toggleLoop()
