@@ -285,7 +285,7 @@ Item {
         flags: Qt.Tool | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint
         modality: Qt.NonModal
         transientParent: null
-        width: 430
+        width: settingsPage.nowBarStyle === "Dynamic Island" ? 360 : settingsPage.nowBarStyle === "Xiaomi Island" ? 390 : 430
         height: settingsPage.nowBarStyle === "Kompakt" ? 58 : expanded ? 142 : 70
         x: Screen.width / 2 - width / 2
         y: 14
@@ -297,11 +297,10 @@ Item {
 
         Rectangle {
             anchors.fill: parent
-            radius: 22
             color: settingsPage.nowBarStyle === "Samsung Now Bar" ? "#F015201C" : settingsPage.nowBarStyle === "Xiaomi Island" ? "#F0101014" : settingsPage.nowBarStyle === "Dynamic Island" ? "#F008080A" : "#F0182425"
-            border.color: settingsPage.nowBarStyle === "Dynamic Island" ? "#554A4A4A" : "#527A8C78"
+            border.color: settingsPage.nowBarStyle === "Dynamic Island" ? "#554A4A4A" : settingsPage.nowBarStyle === "Xiaomi Island" ? "#667D8BFF" : "#527A8C78"
             border.width: 1
-            radius: settingsPage.nowBarStyle === "Dynamic Island" ? 34 : settingsPage.nowBarStyle === "Kompakt" ? 16 : 22
+            radius: settingsPage.nowBarStyle === "Dynamic Island" ? 34 : settingsPage.nowBarStyle === "Samsung Now Bar" ? 18 : settingsPage.nowBarStyle === "Kompakt" ? 16 : 22
 
             Column {
                 anchors.fill: parent
