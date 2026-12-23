@@ -40,6 +40,15 @@ bool isCreativeCommonsUrl(const QString &url)
     return url.startsWith(QStringLiteral("https://creativecommons.org/licenses/"))
         || url.startsWith(QStringLiteral("http://creativecommons.org/licenses/"));
 }
+
+QString creativeCommonsLabel(const QString &url)
+{
+    const QStringList parts = QUrl(url).path().split(QLatin1Char('/'), Qt::SkipEmptyParts);
+    if (parts.size() >= 3 && parts.at(0) == QStringLiteral("licenses"))
+        return QStringLiteral("CC %1 %2").arg(parts.at(1).toUpper(), parts.at(2));
+    return url.isEmpty() ? QStringLiteral("Lisans bilgisi yok")
+                         : QStringLiteral("Creative Commons");
+}
 }
 
 MusicLibraryService::MusicLibraryService(QObject *parent)
@@ -298,6 +307,7 @@ void MusicLibraryService::requestCatalog(const QString &query, const QStringList
                               && !downloadUrl.isEmpty()
                               && hasCreativeCommonsLicense);
             track.insert(QStringLiteral("licenseUrl"), licenseUrl);
+            track.insert(QStringLiteral("licenseLabel"), creativeCommonsLabel(licenseUrl));
             track.insert(QStringLiteral("shareUrl"), item.value(QStringLiteral("shareurl")).toString());
             track.insert(QStringLiteral("source"), QStringLiteral("Jamendo"));
             track.insert(QStringLiteral("downloaded"),
