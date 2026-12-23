@@ -64,6 +64,7 @@ private:
     void requestNextPackTag();
     void handlePackTagFailure(const QString &message);
     void buildPackDownloadQueue();
+    void cacheArtwork(const QVariantMap &track);
     void startNextDownload();
     void finishDownloadQueue();
     bool isDownloaded(const QString &trackId) const;
