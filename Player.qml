@@ -222,6 +222,7 @@ Item {
         id: nowBar
         flags: Qt.Tool | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint
         modality: Qt.NonModal
+        transientParent: null
         width: 430
         height: expanded ? 142 : 70
         x: Screen.width / 2 - width / 2
@@ -266,9 +267,12 @@ Item {
                     }
 
                     Column {
-                        width: parent.width - 164
+                        width: parent.width - 174
                         anchors.verticalCenter: parent.verticalCenter
                         spacing: 3
+                        TapHandler {
+                            onTapped: nowBar.expanded = !nowBar.expanded
+                        }
                         Text {
                             width: parent.width
                             text: musicService.currentTitle
@@ -320,14 +324,6 @@ Item {
                 }
             }
 
-            MouseArea {
-                anchors.left: parent.left
-                anchors.right: parent.right
-                anchors.top: parent.top
-                height: 58
-                z: -1
-                onClicked: nowBar.expanded = !nowBar.expanded
-            }
         }
 
         onVisibleChanged: {
