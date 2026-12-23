@@ -254,11 +254,19 @@ Item {
         x: Math.max(0, Math.min(root.width - width, root.width * settingsPage.stickerX))
         y: Math.max(0, Math.min(root.height - height, root.height * settingsPage.stickerY))
         opacity: 0.9
+        property real dragStartX: 0
+        property real dragStartY: 0
         DragHandler {
-            target: customSticker
+            target: null
+            onActiveChanged: {
+                if (active) {
+                    customSticker.dragStartX = customSticker.x;
+                    customSticker.dragStartY = customSticker.y;
+                }
+            }
             onTranslationChanged: {
-                settingsPage.stickerX = Math.max(0.0, Math.min(1.0, customSticker.x / Math.max(1, root.width)));
-                settingsPage.stickerY = Math.max(0.0, Math.min(1.0, customSticker.y / Math.max(1, root.height)));
+                settingsPage.stickerX = Math.max(0.0, Math.min(1.0, (customSticker.dragStartX + translation.x) / Math.max(1, root.width)));
+                settingsPage.stickerY = Math.max(0.0, Math.min(1.0, (customSticker.dragStartY + translation.y) / Math.max(1, root.height)));
             }
         }
     }
