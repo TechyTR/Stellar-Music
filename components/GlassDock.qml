@@ -1,9 +1,11 @@
 import QtQuick
+import "../i18n.js" as I18n
 
 Item {
     id: root
 
     property int currentIndex: 0
+    property string language: "tr"
     property bool dragging: false
     property bool dragGesture: false
     property bool reducedMotion: false
@@ -127,9 +129,9 @@ Item {
 
     Repeater {
         model: [
-            { label: "Menü", glyph: "⌂" },
-            { label: "Kütüphane", glyph: "▤" },
-            { label: "Ayarlar", glyph: "⚙" }
+            { label: I18n.t(root.language, "menu"), glyph: "⌂" },
+            { label: I18n.t(root.language, "library"), glyph: "▤" },
+            { label: I18n.t(root.language, "settings"), glyph: "⚙" }
         ]
 
         delegate: Item {
