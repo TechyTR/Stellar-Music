@@ -1,9 +1,11 @@
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls
+import "../i18n.js" as I18n
 
 Item {
     id: root
+    property string language: "tr"
 
     function uniqueValues(field) {
         var seen = ({});
@@ -32,13 +34,13 @@ Item {
                 Layout.fillWidth: true
                 spacing: 5
                 Text {
-                    text: "Müzik evrenin"
+                    text: I18n.t(root.language, "homeTitle")
                     color: "#F1F7F3"
                     font.pixelSize: 29
                     font.weight: Font.DemiBold
                 }
                 Text {
-                    text: "Koleksiyonlarını keşfet, arşivini kendi tarzında düzenle."
+                    text: I18n.t(root.language, "homeSubtitle")
                     color: "#8FA69B"
                     font.pixelSize: 13
                 }
