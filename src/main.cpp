@@ -3,6 +3,7 @@
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
 #include <QQuickStyle>
+#include <QUrl>
 
 #include "MusicLibraryService.h"
 
@@ -28,7 +29,8 @@ int main(int argc, char *argv[])
         Qt::QueuedConnection
     );
 
-    engine.loadFromModule("StellarMusic", "Main");
+    engine.addImportPath(QStringLiteral("qrc:/qt/qml"));
+    engine.load(QUrl(QStringLiteral("qrc:/qt/qml/StellarMusic/Main.qml")));
 
     return app.exec();
 }
