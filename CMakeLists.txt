@@ -48,6 +48,7 @@ qt_add_qml_module(stellar-music
     RESOURCE_PREFIX "/qt/qml"
     QML_FILES
         Main.qml
+        Player.qml
         components/TouchlightField.qml
         components/GlassDock.qml
         pages/MenuPage.qml
