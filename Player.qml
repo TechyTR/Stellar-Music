@@ -331,13 +331,13 @@ Item {
                 GradientStop { position: 0.75; color: musicService.currentCoverColors.length > 3 ? musicService.currentCoverColors[3] : "#FF8A50" }
                 GradientStop { position: 1.0; color: musicService.currentCoverColors.length > 4 ? musicService.currentCoverColors[4] : "#36C9A0" }
             }
-            opacity: nowBar.visible && !sharedState.optimizationMode ? 0.88 : 0.48
+            opacity: nowBar.visible && !sharedState.optimizationMode ? 0.88 : 0.58
             RotationAnimation on rotation {
                 from: 0
                 to: 360
                 duration: 9000
                 loops: Animation.Infinite
-                running: nowBar.visible && !sharedState.reducedMotion && !sharedState.optimizationMode
+                running: nowBar.visible && !sharedState.reducedMotion
             }
         }
 
