@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls
+import QtQuick.Window
 import StellarMusic 1.0
 
 Item {
@@ -12,6 +13,8 @@ Item {
          : settingsPage.themeName === "Frosted Glass (Beta)" ? "#10161B"
          : settingsPage.themeName === "Liquid Glass (Beta)" ? "#0B1118"
          : "#070C0D"
+    }
+
     property bool pausedForBackground: false
 
 
@@ -214,4 +217,123 @@ Item {
         z: 5
         reducedMotion: settingsPage.reducedMotion || settingsPage.optimizationMode
     }
+
+    Window {
+        id: nowBar
+        flags: Qt.Tool | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint
+        modality: Qt.NonModal
+        width: 430
+        height: expanded ? 142 : 70
+        x: Screen.width / 2 - width / 2
+        y: 14
+        color: "transparent"
+        visible: root.Window.window
+                 && root.Window.window.visibility === Window.Minimized
+                 && musicService.currentTitle.length > 0
+        property bool expanded: false
+
+        Rectangle {
+            anchors.fill: parent
+            radius: 22
+            color: "#F0182425"
+            border.color: "#527A8C78"
+            border.width: 1
+
+            Column {
+                anchors.fill: parent
+                anchors.leftMargin: 15
+                anchors.rightMargin: 15
+                anchors.topMargin: 10
+                anchors.bottomMargin: 9
+                spacing: 5
+
+                Row {
+                    width: parent.width
+                    height: 44
+                    spacing: 10
+
+                    Rectangle {
+                        width: 40
+                        height: 40
+                        radius: 12
+                        color: "#285542"
+                        Text {
+                            anchors.centerIn: parent
+                            text: "♫"
+                            color: "#E7FFF0"
+                            font.pixelSize: 22
+                        }
+                    }
+
+                    Column {
+                        width: parent.width - 164
+                        anchors.verticalCenter: parent.verticalCenter
+                        spacing: 3
+                        Text {
+                            width: parent.width
+                            text: musicService.currentTitle
+                            color: "#F2FFF6"
+                            font.pixelSize: 12
+                            font.bold: true
+                            elide: Text.ElideRight
+                        }
+                        Text {
+                            width: parent.width
+                            text: musicService.currentArtist
+                            color: "#9CB7A8"
+                            font.pixelSize: 10
+                            elide: Text.ElideRight
+                        }
+                    }
+
+                    Button {
+                        width: 34
+                        height: 38
+                        text: musicService.playing ? "Ⅱ" : "▶"
+                        onClicked: musicService.togglePlayback()
+                    }
+                    Button {
+                        width: 34
+                        height: 38
+                        text: expanded ? "⌃" : "⌄"
+                        onClicked: nowBar.expanded = !nowBar.expanded
+                    }
+                }
+
+                Row {
+                    visible: nowBar.expanded
+                    width: parent.width
+                    height: 28
+                    spacing: 8
+
+                    Button { width: 34; height: 27; text: "↶"; onClicked: musicService.toggleLoop() }
+                    Button { width: 34; height: 27; text: "⏮"; onClicked: musicService.previousTrack() }
+                    Slider {
+                        width: parent.width - 150
+                        height: 27
+                        from: 0
+                        to: Math.max(1, musicService.duration)
+                        value: musicService.position
+                        onMoved: musicService.seekTo(value)
+                    }
+                    Button { width: 34; height: 27; text: "⏭"; onClicked: musicService.nextTrack() }
+                }
+            }
+
+            MouseArea {
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.top: parent.top
+                height: 58
+                z: -1
+                onClicked: nowBar.expanded = !nowBar.expanded
+            }
+        }
+
+        onVisibleChanged: {
+            if (!visible)
+                expanded = false;
+        }
+    }
+
 }
