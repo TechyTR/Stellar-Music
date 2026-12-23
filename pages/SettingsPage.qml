@@ -545,7 +545,7 @@ Item {
                 ComboBox {
                     Layout.fillWidth: true
                     model: ["Stellar Island", "Dynamic Island", "Samsung Now Bar", "Xiaomi Island", "Kompakt"]
-                    currentIndex: Math.max(0, model.indexOf(root.nowBarStyle))
+                    currentIndex: Math.max(0, ["Stellar Island", "Dynamic Island", "Samsung Now Bar", "Xiaomi Island", "Kompakt"].indexOf(root.nowBarStyle))
                     onActivated: root.nowBarStyle = currentText
                 }
                 Text { text: "Uygulama simgesi"; color: "#E4EFE8"; font.pixelSize: 12; font.weight: Font.DemiBold }
