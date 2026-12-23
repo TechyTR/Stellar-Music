@@ -15,6 +15,7 @@ class MusicLibraryService final : public QObject
 
     Q_PROPERTY(QString status READ status NOTIFY statusChanged)
     Q_PROPERTY(QString clientId READ clientId WRITE setClientId NOTIFY clientIdChanged)
+    Q_PROPERTY(QStringList preferredTags READ preferredTags WRITE setPreferredTags NOTIFY preferredTagsChanged)
     Q_PROPERTY(QString libraryPath READ libraryPath CONSTANT)
     Q_PROPERTY(QVariantList searchResults READ searchResults NOTIFY searchResultsChanged)
     Q_PROPERTY(QVariantList offlineTracks READ offlineTracks NOTIFY offlineTracksChanged)
@@ -31,6 +32,8 @@ public:
     QString status() const;
     QString clientId() const;
     void setClientId(const QString &value);
+    QStringList preferredTags() const;
+    void setPreferredTags(const QStringList &tags);
     QString libraryPath() const;
     QVariantList searchResults() const;
     QVariantList offlineTracks() const;
@@ -51,6 +54,7 @@ public:
 signals:
     void statusChanged();
     void clientIdChanged();
+    void preferredTagsChanged();
     void searchResultsChanged();
     void offlineTracksChanged();
     void currentTrackChanged();
@@ -79,6 +83,7 @@ private:
 
     QString m_status;
     QString m_clientId;
+    QStringList m_preferredTags;
     QString m_libraryPath;
     QString m_currentTitle;
     QString m_currentArtist;
