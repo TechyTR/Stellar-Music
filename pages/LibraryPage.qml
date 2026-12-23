@@ -1,9 +1,11 @@
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls
+import "../i18n.js" as I18n
 
 Item {
     id: root
+    property string language: "tr"
 
     function filteredOfflineTracks() {
         var query = archiveSearch.text.trim().toLowerCase();
@@ -277,7 +279,7 @@ Item {
                     RowLayout {
                         Layout.fillWidth: true
                         Text {
-                            text: "Çevrimdışı arşiv"
+                            text: I18n.t(root.language, "offlineArchive")
                             color: "#EAF4ED"
                             font.pixelSize: 17
                             font.weight: Font.DemiBold
@@ -298,7 +300,7 @@ Item {
                         TextField {
                             id: archiveSearch
                             Layout.fillWidth: true
-                            placeholderText: "Arşivde parça veya sanatçı ara…"
+                            placeholderText: I18n.t(root.language, "searchArchive")
                             selectByMouse: true
                             color: "#E7F2EA"
                             placeholderTextColor: "#718A7D"
@@ -401,7 +403,7 @@ Item {
                         Text {
                             anchors.centerIn: parent
                             visible: offlineList.count === 0
-                            text: "Henüz kayıtlı parça yok.\nAyarlar'dan çevrimdışı paketini hazırla."
+                            text: I18n.t(root.language, "noTracks")
                             color: "#718A7D"
                             font.pixelSize: 11
                             horizontalAlignment: Text.AlignHCenter
