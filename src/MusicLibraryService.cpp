@@ -497,6 +497,7 @@ void MusicLibraryService::startNextDownload()
 
         QVariantMap stored = m_activeTrack;
         stored.insert(QStringLiteral("filePath"), filePath);
+        stored.insert(QStringLiteral("fileName"), QFileInfo(filePath).fileName());
         stored.insert(QStringLiteral("downloaded"), true);
         stored.insert(QStringLiteral("fileSize"), bytes.size());
         m_offlineTracks.append(stored);
@@ -547,8 +548,11 @@ bool MusicLibraryService::isDownloaded(const QString &trackId) const
 bool MusicLibraryService::saveManifest() const
 {
     QJsonArray entries;
-    for (const QVariant &value : m_offlineTracks)
-        entries.append(QJsonObject::fromVariantMap(value.toMap()));
+    for (const QVariant &value : m_offlineTracks) {
+        QVariantMap portableTrack = value.toMap();
+        portableTrack.remove(QStringLiteral("filePath"));
+        entries.append(QJsonObject::fromVariantMap(portableTrack));
+    }
 
     QSaveFile file(QDir(m_libraryPath).filePath(QStringLiteral("library.json")));
     if (!file.open(QIODevice::WriteOnly))
@@ -567,11 +571,28 @@ void MusicLibraryService::loadManifest()
         return;
 
     const QJsonDocument document = QJsonDocument::fromJson(file.readAll());
+    if (!document.isArray())
+        return;
+
     for (const QJsonValue &value : document.array()) {
         QVariantMap track = value.toObject().toVariantMap();
-        const QString path = track.value(QStringLiteral("filePath")).toString();
-        if (QFileInfo::exists(path))
-            m_offlineTracks.append(track);
+        const QString fileName = track.value(QStringLiteral("fileName")).toString();
+        QString path;
+
+        if (!fileName.isEmpty() && QFileInfo(fileName).fileName() == fileName) {
+            path = QDir(m_libraryPath).filePath(fileName);
+        } else {
+            // Backward compatibility with manifests written by early 0.2 builds.
+            path = track.value(QStringLiteral("filePath")).toString();
+        }
+
+        if (!QFileInfo::exists(path))
+            continue;
+
+        track.insert(QStringLiteral("filePath"), path);
+        if (fileName.isEmpty())
+            track.insert(QStringLiteral("fileName"), QFileInfo(path).fileName());
+        m_offlineTracks.append(track);
     }
 }
 
