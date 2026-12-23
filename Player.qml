@@ -137,7 +137,9 @@ Item {
                 sourceComponent: Component { LibraryPage { language: sharedState.language } }
             }
             Loader {
-                active: dock.currentIndex === 2 || item !== null
+                property bool wasLoaded: false
+                active: dock.currentIndex === 2 || wasLoaded
+                onLoaded: wasLoaded = true
                 asynchronous: true
                 sourceComponent: Component { SettingsPage { appState: sharedState } }
             }
